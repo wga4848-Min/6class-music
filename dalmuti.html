@@ -636,7 +636,7 @@ const LV={e:'쉬움',n:'보통',h:'어려움'};
 const AI_N=['토리','루루','모모','키키','보보','나나','쿠쿠','도도'];
 const FB='https://www.gstatic.com/firebasejs/10.12.2';
 const FB_CFG={apiKey:"AIzaSyAK8-ZwVkqI083bsbt9f562YndB--bpa_4",authDomain:"class-6-1.firebaseapp.com",projectId:"class-6-1",storageBucket:"class-6-1.firebasestorage.app",messagingSenderId:"938931431076",appId:"1:938931431076:web:d0c35fdc6beac22ffde831"};
-const COL='dalmuti';
+const ROOM='room-6-1';               // 다른 학급 앱들과 같은 Firestore 방 (보안 규칙이 이 경로를 허용함)
 function card(v,cls='',tag='span',attr=''){return `<${tag} class="card ${TIER(v)} ${cls}" ${attr}><svg class="art" viewBox="0 0 100 116" aria-hidden="true"><use href="#c${v}"/></svg><span class="n">${CN(v)}</span><span class="nm">${NAMES[v]}</span></${tag}>`}
 const cardsText=a=>a.map(v=>v===13?'광대':v).join(', ');
 
@@ -684,19 +684,20 @@ const Net={F:null,db:null,
  async init(){if(this.db)return;
   const load=(async()=>{const A=await import(FB+'/firebase-app.js'),F=await import(FB+'/firebase-firestore.js');const app=A.initializeApp(FB_CFG,'dalmuti');this.F=F;this.db=F.getFirestore(app)})();
   await Promise.race([load,new Promise((_,r)=>setTimeout(()=>r(new Error('서버에 연결하지 못했어요. 인터넷을 확인해 주세요')),12000))])},
- ref(c){return this.F.doc(this.db,COL,c)},
+ ref(c){return this.F.doc(this.db,ROOM,'dalmuti','rooms',c)},
  tx(fn,ref=G.ref){const F=this.F;return F.runTransaction(this.db,async t=>{const sn=await t.get(ref);if(!sn.exists())E('방을 찾을 수 없어요');const ns=fn(JSON.parse(sn.data().s));t.update(ref,{s:JSON.stringify(ns),t:F.serverTimestamp()});return ns})}};
-function errText(e){if(e&&e.code==='permission-denied')return'Firebase 보안 규칙이 dalmuti 컬렉션을 막고 있어요';const m=(e&&e.message)||'';if(/fetch|import|network|offline|unavailable/i.test(m+(e&&e.code||'')))return'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return m||'연결 오류가 났어요'}
+function errText(e){if(e&&e.code==='permission-denied')return'Firebase 보안 규칙이 저장을 막았어요 (permission-denied)';if(location.protocol==='file:'||!/^https?:$/.test(location.protocol))return'친구 대전은 GitHub Pages 주소에서 열어야 해요';const m=(e&&e.message)||'';if(/fetch|import|network|offline|unavailable/i.test(m+(e&&e.code||'')))return'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';return m||'연결 오류가 났어요'}
 const oMsg=m=>{$('#oMsg').textContent=m};
+const within=(pr,ms=20000)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('서버 응답이 없어요. 인터넷 연결을 확인하고 다시 눌러 주세요')),ms))]);
 function getName(sel){const nm=$(sel).value.trim().slice(0,10);if(!nm){toast('이름을 먼저 적어 주세요');$(sel).focus();return''}store.set('name',nm);return nm}
 function uniq(s,nm){let n=nm,k=2;while(s.P.some(p=>p.nm===n))n=nm+k++;return n}
 async function createRoom(){
  const nm=getName('#oName');if(!nm||G.busy)return;G.busy=true;oMsg('방을 만드는 중…');
  try{await Net.init();const F=Net.F;
   for(let k=0;k<8;k++){const code=String(1000+Math.floor(Math.random()*9000)),ref=Net.ref(code);
-   const ok=await F.runTransaction(Net.db,async t=>{const sn=await t.get(ref);
+   const ok=await within(F.runTransaction(Net.db,async t=>{const sn=await t.get(ref);
     if(sn.exists()){try{if(Date.now()-JSON.parse(sn.data().s).ts<6*3600e3)return false}catch(e){}}
-    const s=lobby(code);s.host=G.me;s.P.push(newP(G.me,nm,''));t.set(ref,{s:JSON.stringify(s),t:F.serverTimestamp()});return true});
+    const s=lobby(code);s.host=G.me;s.P.push(newP(G.me,nm,''));t.set(ref,{s:JSON.stringify(s),t:F.serverTimestamp()});return true}));
    if(ok){enterRoom(code);return}}
   oMsg('빈 방 코드를 찾지 못했어요. 한 번 더 눌러 주세요');
  }catch(e){oMsg(errText(e))}finally{G.busy=false}
@@ -705,10 +706,10 @@ async function joinRoom(){
  const nm=getName('#oName');if(!nm||G.busy)return;const code=$('#oCode').value.replace(/\D/g,'');
  if(code.length!==4){oMsg('방 코드 4자리를 적어 주세요');return}
  G.busy=true;oMsg('방에 들어가는 중…');
- try{await Net.init();await Net.tx(s=>{const p=s.P.find(p=>p.id===G.me);
+ try{await Net.init();await within(Net.tx(s=>{const p=s.P.find(p=>p.id===G.me);
    if(p){p.nm=nm;if(p.left){p.ai='';p.left=false}}
    else{if(s.ph!=='lobby')E('이미 게임이 시작된 방이에요');if(s.P.length>=8)E('자리가 꽉 찼어요 (최대 8명)');s.P.push(newP(G.me,uniq(s,nm),''))}
-   if(!s.host)s.host=G.me;return bump(s)},Net.ref(code));
+   if(!s.host)s.host=G.me;return bump(s)},Net.ref(code)));
   enterRoom(code);
  }catch(e){oMsg(errText(e))}finally{G.busy=false}
 }
