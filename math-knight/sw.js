@@ -2,7 +2,7 @@
    - 홈 화면에 '앱'으로 설치해 전체화면으로 실행할 수 있게 함
    - 앱 파일을 저장해 두어 인터넷이 잠깐 끊겨도 실행됨
    - 새 버전을 올리면 인터넷이 될 때 자동으로 최신 화면을 받음 */
-const CACHE = 'math-knight-v2';
+const CACHE = 'math-knight-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('math-knight-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
