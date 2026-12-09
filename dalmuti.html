@@ -968,7 +968,8 @@ $('#lLeave').onclick=()=>leave();
 setInterval(()=>{if(G.st&&G.mode==='online'&&G.st.ph==='end'&&(!G.modal||G.modalAuto))renderGame(G.st)},5000);
 try{if(window.parent!==window)window.parent.postMessage({app:'dalmuti',ready:true},'*')}catch(e){}
 addEventListener('pointerdown',()=>{try{snd.on&&snd.ctx().resume()}catch(e){}});
-const qp=new URLSearchParams(location.search).get('room');if(qp&&/^\d{4}$/.test(qp)){$('#oCode').value=qp;show('online');oMsg('이름을 적고 "방에 들어가기"를 눌러요')}
+const qs=new URLSearchParams(location.search),qp=qs.get('room');if(qp&&/^\d{4}$/.test(qp)){$('#oCode').value=qp;show('online');oMsg('이름을 적고 "방에 들어가기"를 눌러요')}
+else if(qs.get('go')==='online')show('online');
 }
 </script>
 </body>
