@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새싹 증권거래소</title>
+<meta name="claude:search" content="초등학생용 모의 주식 투자 게임. 가상의 회사 8곳에 100만 원으로 투자하고, 회차마다 공개되는 경제 기사에 따라 주가가 오르내림. 학생은 번호로 접속해 주식을 사고팔고, 교사는 회차를 넘기며 기사와 학급 순위를 화면에 띄움. 노란 시세판과 신문 지면 느낌의 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131312);--card:light-dark(#f3f2ee,#1f1e1c);--ink:light-dark(#171511,#f2f0ea);--mut:light-dark(#615e56,#aba79d);--line:light-dark(#dfddd4,#373530);--y:#ffcb2b;--yk:#1a1606;--up:light-dark(#d4261d,#ff6157);--dn:light-dark(#1a56d4,#6f9dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:"Black Han Sans",Pretendard,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.num{font-variant-numeric:tabular-nums}.up{color:var(--up)}.dn{color:var(--dn)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;background:var(--card)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--dn);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{background:var(--y);color:var(--yk)}
+.bandin{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 14px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand h1{font-size:clamp(26px,4.6vw,38px)}
+.sub{font-size:14px;font-weight:700;opacity:.72}
+.asset{text-align:right;margin-left:auto}
+.asset .lbl{font-size:13px;font-weight:800;opacity:.7}
+.asset .big{font:400 clamp(28px,5vw,40px)/1.05 "Black Han Sans",sans-serif}
+.band .up{color:#b10f08}.band .dn{color:#0a3aa8}
+.chg{font-weight:800;font-size:15px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-top:4px}
+.tabs button{background:transparent;color:var(--yk);font-weight:800;font-size:16px;padding:10px 18px;border-radius:14px 14px 0 0;flex:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.ticker{display:flex;gap:10px;overflow-x:auto;padding-block:4px 18px;scroll-snap-type:x mandatory}
+.tk{flex:none;display:flex;gap:8px;align-items:center;background:rgb(255 255 255/.55);border-radius:14px;padding:8px 12px 8px 8px;scroll-snap-align:start;font-weight:800;font-size:14px;color:var(--yk)}
+.tk small{display:block;font-weight:600;opacity:.75}
+.hero-line{display:block;width:100%;height:auto;max-height:150px}
+</style>
+<style>
+main{padding-block:20px 72px}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.stack-y>*+*{margin-top:16px}
+.note{border-radius:14px;padding:12px 14px;font-weight:700;background:light-dark(#fff1c2,#3a3014);color:light-dark(#5c4300,#ffd970)}
+.err{color:var(--up);font-weight:700;margin:8px 0 0}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;margin-top:12px}
+.nb{min-height:60px;font:400 24px/1 "Black Han Sans",sans-serif;background:var(--bg);border:2px solid var(--line)}
+.nb.on{background:var(--yk);color:var(--y);border-color:var(--yk)}
+.pinf{margin-top:16px;display:grid;gap:10px;max-width:360px}
+.pinf label{font-weight:800}
+.pinf input{font-size:24px;letter-spacing:.4em;text-align:center}
+.cta{background:var(--yk);color:var(--y);font-weight:800;font-size:17px;padding:12px 20px}
+.ghost{background:transparent;border:2px solid var(--line);font-weight:700;padding:8px 14px}
+.tlink{display:block;margin:28px auto 0;background:transparent;color:var(--mut);font-weight:700;text-decoration:underline}
+.sect-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin:6px 0 12px}
+.sect-h h2{font-size:clamp(22px,3.4vw,28px)}
+.sect-h span{color:var(--mut);font-size:14px;font-weight:600}
+</style>
+<style>
+.papers{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.paper{background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:16px 20px 18px;box-shadow:6px 6px 0 var(--ink)}
+.mast{display:flex;justify-content:space-between;gap:10px;border-bottom:4px double var(--ink);padding-bottom:6px;margin-bottom:14px;font-weight:800;font-size:13px}
+.mast b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:17px}
+.paper h3{font-size:clamp(22px,3.4vw,29px);margin-bottom:10px}
+.paper p{margin:0 0 14px;font-size:17px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:3px 11px 3px 3px;font-size:14px;font-weight:800;min-height:32px}
+.ask{margin-top:18px;border-left:6px solid var(--y);padding:4px 0 4px 14px;font-weight:700;font-size:17px}
+.ask small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+details.past{margin-top:22px}
+details.past summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center}
+.pastlist{display:grid;gap:10px;margin-top:8px}
+.pastitem{background:var(--card);border-radius:14px;padding:12px 14px}
+.pastitem b{display:block;font-size:16px}
+.pastitem small{color:var(--mut);font-weight:700}
+.pastitem p{margin:6px 0 0;font-size:15px}
+</style>
+<style>
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+.co{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:14px;border-radius:16px;background:var(--card);border:2px solid transparent}
+.co:hover{border-color:var(--line)}
+.co b{font-size:18px;display:block}
+.co small{color:var(--mut);font-size:13px;font-weight:600}
+.co .pr{text-align:right;font-weight:800;font-size:17px}
+.co .pr small{display:block;font-size:14px;font-weight:800}
+.co .spark{grid-column:1/-1;width:100%;height:42px;margin-top:6px}
+.co .own{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--mut)}
+.co .own.has{color:var(--ink)}
+.legend{font-size:14px;color:var(--mut);font-weight:600}
+.intro{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;background:var(--card);border-radius:16px;padding:14px}
+.intro b{font-size:18px}.intro p{margin:4px 0 6px;font-size:15px}
+.intro ul{margin:0;padding-left:18px;font-size:14px;color:var(--mut)}
+</style>
+<style>
+.sumrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sum{background:var(--card);border-radius:16px;padding:12px 14px}
+.sum small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.sum b{font:400 24px/1.2 "Black Han Sans",sans-serif}
+.mix{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
+.mix span{display:block;height:100%}
+.mixl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:700}
+.mixl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mut);text-align:left;font-weight:700;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+.cname{display:flex;align-items:center;gap:8px;font-weight:800}
+.memo textarea{min-height:90px;resize:vertical}
+.memo .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.log{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px;font-weight:700}.stack td:empty{display:none}}
+</style>
+<style>
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px}
+@media(min-width:800px){.sheet{align-items:center}.panel{border-radius:22px}}
+.ph{display:flex;gap:12px;align-items:center}
+.ph h2{font-size:28px}.ph .x{margin-left:auto;width:44px;font-size:22px;font-weight:800}
+.bigp{font:400 34px/1.1 "Black Han Sans",sans-serif;margin-top:12px}
+.chart{width:100%;height:auto;display:block;margin:8px 0 4px}
+.trade{background:var(--card);border-radius:18px;padding:14px;margin-top:14px}
+.tline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px}
+.qty{display:grid;grid-template-columns:repeat(2,52px) minmax(70px,1fr) repeat(2,52px);gap:6px;margin-top:10px}
+.qty button{background:var(--bg);font-weight:800;border:2px solid var(--line)}
+.qty input{text-align:center;font-size:22px;font-weight:800;padding:6px}
+.qcost{margin:10px 0;font-size:16px;text-align:center}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buy,.sell{color:#fff;font-weight:800;font-size:19px;min-height:54px}
+.buy{background:#d4261d}.sell{background:#1a56d4}
+.tq{display:flex;gap:8px;margin-top:8px}.tq button{flex:1;background:var(--bg);border:2px solid var(--line);font-size:14px;font-weight:700}
+.closed{text-align:center;font-weight:800;padding:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;background:var(--yk);color:var(--y);font-weight:800;padding:12px 18px;border-radius:14px;z-index:50;transition:.25s;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+<style>
+.result-hero{background:var(--yk);color:var(--y);border-radius:22px;padding:22px;display:grid;gap:6px}
+.result-hero .big{font:400 clamp(38px,8vw,60px)/1 "Black Han Sans",sans-serif}
+.result-hero .rk{font-size:18px;font-weight:800;color:#fff}
+.reveal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.rv{background:var(--card);border-radius:18px;padding:16px;border-top:8px solid var(--c)}
+.rv .top{display:flex;gap:10px;align-items:center}
+.rv .top b{font-size:19px}.rv .tot{margin-left:auto;font:400 24px/1 "Black Han Sans",sans-serif}
+.esg{display:flex;gap:6px;margin:10px 0 8px}
+.esg span{border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800}
+.g3{background:light-dark(#d9f3e3,#173b26);color:light-dark(#0f6b39,#7fe0a6)}
+.g2{background:light-dark(#ecebe6,#2d2c29);color:var(--mut)}
+.g1{background:light-dark(#ffe0dc,#47201c);color:light-dark(#a8170e,#ff9389)}
+.rv p{margin:0;font-size:15px}
+</style>
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:8px 18px}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps span{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgb(255 255 255/.45);color:var(--yk)}
+.steps span.done{background:rgb(0 0 0/.14)}
+.steps span.now{background:var(--yk);color:var(--y)}
+.tbar .sp{flex:1}
+.next{background:var(--yk);color:var(--y);font-weight:800;font-size:17px;padding:10px 18px}
+.prev{background:rgb(255 255 255/.55);color:var(--yk);font-weight:800;padding:10px 16px}
+.armed{outline:4px solid #d4261d}
+.tv .paper p{font-size:20px}.tv .paper h3{font-size:clamp(26px,3.8vw,36px)}
+.board{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.bd{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.bd b{font-size:17px}.bd .pr{text-align:right;font-weight:800;font-size:18px}.bd .pr small{display:block;font-size:14px}
+.bd .who{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:700}
+.mini{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:8px;padding:2px 7px 2px 2px;font-size:13px;font-weight:700;margin:2px 3px 2px 0}
+.bot{color:var(--mut);font-size:12px;font-weight:700}
+.danger{background:transparent;border:2px solid var(--up);color:var(--up);font-weight:800;padding:8px 14px}
+details.tnote{background:var(--card);border-radius:18px;padding:6px 16px 14px}
+details.tnote summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.plan{display:grid;gap:8px}.plan div{font-size:15px}.plan b{display:inline-block;min-width:66px}
+.tag{border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800}
+</style>
+
+<div id="app">
+  <header class="band"><div class="wrap bandin"><div class="brand"><h1>새싹 증권거래소</h1></div></div></header>
+  <main class="wrap"><p class="hint">시장을 여는 중…</p></main>
+</div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ══════════ 설정 ══════════ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAK8-ZwVkqI083bsbt9f562YndB--bpa_4",
+  authDomain: "class-6-1.firebaseapp.com",
+  projectId: "class-6-1",
+  storageBucket: "class-6-1.firebasestorage.app",
+  messagingSenderId: "938931431076",
+  appId: "1:938931431076:web:d0c35fdc6beac22ffde831"
+};
+const FB = "https://www.gstatic.com/firebasejs/10.12.2";
+const ROOM = "room-6-1";
+const GAME_ID = "stock-game";          // 새 게임을 따로 하려면 이름만 바꾸기
+const STUDENT_NOS = [1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17];
+const TEACHER_PW = "4876";
+const START_CASH = 1000000;
+const LAST = 10;   // 마지막 아침 기사 회차
+const END = 11;    // 결산(거래 마감)
+
+/* ══════════ 회사 ══════════ */
+/* env·lab: 3 좋음 · 2 보통 · 1 나쁨 (결산 때만 학생에게 공개) */
+const CO = [
+ { id:"green", name:"초록에너지", sec:"신재생에너지", p0:12000, c:"#1c9a5a", env:3, lab:3,
+   g:'<circle cx="11" cy="11" r="4" fill="#fff"/><path d="M26 18V7M26 18l-9 5M26 18l9 5M26 18v16M20 34h12" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>',
+   desc:"햇빛과 바람으로 전기를 만드는 회사임. 아직 버는 돈은 적지만, 나라에서 탄소중립 정책을 펼치면서 주목받고 있음.",
+   facts:["태양광·풍력 발전소 운영","5년 연속 '일하기 좋은 회사'로 뽑힘","아직 이익은 작은 편"],
+   verdict:"온실가스를 줄이는 사업 자체가 환경을 지키는 일임. 정부 정책과 사회가 바라는 방향이 같아 꾸준히 성장함." },
+ { id:"bolt", name:"번개전자", sec:"스마트폰·태블릿", p0:50000, c:"#3d3fd1", env:2, lab:3,
+   g:'<path d="M23 5 11 22h7.5L15 35l13-18h-7.5L24 5z" fill="#fff"/>',
+   desc:"스마트폰과 태블릿을 만드는 큰 회사임. 해마다 노동조합과 대화로 임금을 정하고, 파업이 한 번도 없었음.",
+   facts:["스마트폰 국내 판매 2위","노사 협상 20년 연속 대화로 마무리","새 태블릿 '번개패드' 출시 예정"],
+   verdict:"제품에 문제가 생기자 숨기지 않고 하루 만에 사과하고 모두 바꿔 줌. 그래서 잠깐 떨어진 주가가 금방 회복함." },
+ { id:"ramen", name:"맛나식품", sec:"라면·과자", p0:20000, c:"#e9670c", env:2, lab:2,
+   g:'<path d="M7 20h26a13 11 0 0 1-26 0z" fill="#fff"/><path d="M14 16c2-3-1-5 1-9M20 16c2-3-1-5 1-9M26 16c2-3-1-5 1-9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+   desc:"50년 넘게 라면과 과자를 만든 회사임. 매출이 크게 늘지도 줄지도 않는 안정적인 회사임. 밀가루 값이 오르면 이익이 줄어듦.",
+   facts:["대표 제품: 맛나라면, 바삭칩","원재료(밀가루) 대부분 수입","주가가 많이 움직이지 않는 편"],
+   verdict:"큰 사건 없이 꾸준한 회사임. 원재료 값 같은 경제 상황에 따라 조금씩 오르내림." },
+ { id:"car", name:"씽씽모터스", sec:"전기차", p0:30000, c:"#0b97ad", env:3, lab:2,
+   g:'<path d="M5 26v-5l5-8h15l7 8h3v5z" fill="#fff"/><circle cx="12" cy="27" r="4" fill="#fff" stroke="%c" stroke-width="2.4"/><circle cx="28" cy="27" r="4" fill="#fff" stroke="%c" stroke-width="2.4"/>',
+   desc:"전기 자동차를 만드는 젊은 회사임. 기술력은 뛰어나지만 아직 손해를 보고 있음. 주가가 크게 오르내리는 것으로 유명함.",
+   facts:["새 전기차 '바람' 개발 중","아직 적자(번 돈보다 쓴 돈이 많음)","하루에 10% 넘게 움직이기도 함"],
+   verdict:"가능성도 크고 위험도 큰 회사임. 많이 오를 때도, 많이 떨어질 때도 있음. 한 회사에 몰아서 투자하면 위험한 까닭을 보여 줌." },
+ { id:"chem", name:"반짝화학", sec:"플라스틱 원료", p0:40000, c:"#7f52e6", env:1, lab:2,
+   g:'<path d="M15 7h10M17.5 7v9L9 30a2 2 0 0 0 1.7 3h18.6a2 2 0 0 0 1.7-3l-8.5-14V7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/><path d="M13.5 24h13l3.5 6h-20z" fill="#fff"/>',
+   desc:"플라스틱 원료를 만드는 회사임. 비용을 아끼는 경영으로 지난해 이익이 업계 1등이었음. 공장 근처 주민들의 민원이 있었지만 회사는 '문제없다'고 함.",
+   facts:["지난해 이익 업계 1위","환경 설비 관리 인원을 절반으로 줄임","공장 주변 주민 민원 증가"],
+   verdict:"환경 설비 비용을 아껴 이익을 냈지만, 유해가스를 내보내고 기록까지 조작함. 과징금·공장 가동 중단·공공사업 금지로 주가가 폭락함." },
+ { id:"fish", name:"푸른바다수산", sec:"어묵·통조림", p0:15000, c:"#1673c4", env:1, lab:2,
+   g:'<path d="M5 20c5-7.5 16-8.5 23 0-7 8.5-18 7.5-23 0zM28 20l8-6.5v13z" fill="#fff"/><circle cx="11.5" cy="19" r="2" fill="%c"/>',
+   desc:"바다에서 잡은 생선으로 어묵과 통조림을 만드는 회사임. 해외 주문이 늘어 생산을 2배로 늘렸음. 공장에서 나온 더러운 물을 깨끗이 하는 시설은 그대로임.",
+   facts:["어묵 해외 수출 증가","생산량은 2배, 폐수 처리 시설은 그대로","공장이 바닷가에 있음"],
+   verdict:"생산을 늘리면서 폐수 처리는 미룸. 더러운 물을 몰래 바다에 버려 어민들에게 피해를 주고 영업정지를 당함." },
+ { id:"build", name:"튼튼건설", sec:"아파트·도로 공사", p0:25000, c:"#c2820f", env:2, lab:1,
+   g:'<path d="M12 34V7M12 7h21M12 7l7 7M28 7v8M6 34h13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="24" y="15" width="8" height="7" rx="1" fill="#fff"/>',
+   desc:"공사를 빨리 끝내기로 유명한 건설 회사임. 안전 교육 시간을 줄여 공사 기간을 줄임. 노동조합이 대화를 요청해도 답하지 않는 편임.",
+   facts:["공사 기간이 다른 회사보다 짧음","안전 교육 시간을 절반으로 줄임","노동조합과 대화하지 않음"],
+   verdict:"노동자 안전을 소홀히 하고 대화를 거부해 파업이 일어남. 공사가 멈추고 공공 공사 입찰까지 막혀 주가가 폭락함." },
+ { id:"toy", name:"뚝딱토이", sec:"장난감", p0:18000, c:"#d93a85", env:2, lab:1,
+   g:'<rect x="9" y="13" width="22" height="17" rx="4" fill="#fff"/><circle cx="15.5" cy="21.5" r="2.6" fill="%c"/><circle cx="24.5" cy="21.5" r="2.6" fill="%c"/><path d="M20 13V8" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="7" r="2.6" fill="#fff"/><path d="M15 34h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+   desc:"인기 캐릭터 장난감을 만드는 회사임. 값이 싸서 잘 팔림. 장난감은 협력 공장에 맡겨 만드는데, 그 공장의 근무 환경은 공개하지 않음.",
+   facts:["인기 상품 '로보킹'","싼 가격이 강점","협력 공장 근무 환경 비공개"],
+   verdict:"협력 공장 노동자들이 밤샘 근무를 하고도 월급을 못 받음. '우리 책임 아니다'라고 하다가 소비자 불매 운동으로 주가가 폭락함." },
+];
+const CM = Object.fromEntries(CO.map(c => [c.id, c]));
+const GRADE = {3:"좋음", 2:"보통", 1:"나쁨"};
+
+/* ══════════ 회차별 기사 (1~10 아침, 11 결산) ══════════ */
+const NEWS = [
+ [],
+ [ { t:"반짝화학, 올해 이익 역대 최고… 비결은 '비용 절감'", fx:{chem:12},
+     b:"반짝화학이 올해 회사 역사상 가장 많은 이익을 냈다고 발표했다. 회사는 '불필요한 비용을 줄인 덕분'이라고 밝혔다. 한편 업계에서는 공장의 오염물질 처리 설비를 덜 돌려서 비용을 아낀 것 아니냐는 말도 나온다." },
+   { t:"정부 '2030년까지 재생에너지 2배로 늘린다'", fx:{green:8, car:4},
+     b:"정부가 햇빛과 바람으로 만드는 전기를 2030년까지 지금의 2배로 늘리겠다고 발표했다. 전기차를 사는 사람에게 주는 보조금도 늘어난다." } ],
+ [ { t:"뚝딱토이 '로보킹', 크리스마스 앞두고 품절 대란", fx:{toy:15},
+     b:"뚝딱토이의 로봇 장난감 '로보킹'이 크리스마스를 앞두고 전국에서 동났다. 회사는 '협력 공장이 밤낮없이 만들고 있다'며 물량을 더 늘리겠다고 했다." },
+   { t:"밀가루 값 껑충… 라면·과자 회사 '울상'", fx:{ramen:-5},
+     b:"밀을 많이 수출하는 나라에 가뭄이 들어 밀가루 값이 크게 올랐다. 원재료 대부분을 수입하는 맛나식품은 이익이 줄어들 것으로 보인다." } ],
+ [ { t:"튼튼건설, 신도시 아파트 대형 공사 따내", fx:{build:12},
+     b:"튼튼건설이 신도시 아파트 3천 가구 공사를 맡게 됐다. 다른 회사보다 공사 기간을 6개월 짧게 약속한 것이 이유다. 노동조합은 '안전 인력이 부족하다'며 대화를 요청했지만 회사는 답하지 않았다." },
+   { t:"푸른바다수산 어묵, 해외 수출 2배로", fx:{fish:10},
+     b:"푸른바다수산의 어묵이 해외에서 큰 인기를 끌며 수출이 2배로 늘었다. 회사는 생산량도 2배로 늘렸다. 폐수 처리 시설을 넓히는 공사는 '내년쯤' 할 계획이라고 밝혔다." } ],
+ [ { t:"씽씽모터스 새 전기차 '바람', 사전 예약 10만 대 돌파", fx:{car:18},
+     b:"씽씽모터스의 새 전기차 '바람'이 사전 예약 10만 대를 넘었다. 한 번 충전으로 600km를 달릴 수 있다는 소식에 관심이 쏠렸다." },
+   { t:"반짝화학 공장 주변 주민들 '목 따갑고 냄새 심해'… 환경청 조사", fx:{chem:-8},
+     b:"반짝화학 공장 주변 마을 주민들이 '밤마다 매캐한 냄새가 나고 목이 따갑다'고 신고했다. 환경청이 조사에 나섰다. 회사는 '법을 모두 지키고 있다'고 밝혔다." } ],
+ [ { t:"번개전자 새 태블릿 '번개패드' 출시… 학생들에게 인기", fx:{bolt:8},
+     b:"번개전자가 가볍고 튼튼한 태블릿 '번개패드'를 내놓았다. 학교와 학생들 사이에서 주문이 몰리고 있다." },
+   { t:"튼튼건설 노동자들 '안전모도 모자라, 쉬는 시간 없어'", fx:{build:-10},
+     b:"튼튼건설 공사 현장 노동자들이 안전장비가 부족하고 쉬는 시간 없이 일한다고 호소했다. 노동조합은 세 번째로 대화를 요청했지만 회사는 또 거절했다." } ],
+ [ { t:"[단독] 반짝화학, 유해가스 배출 기록 조작했다", fx:{chem:-35},
+     b:"환경청 조사 결과, 반짝화학이 공장에서 나오는 유해가스 양을 실제보다 적게 기록해 온 사실이 드러났다. 정부는 큰 과징금과 함께 공장 가동을 멈추라고 명령했다." },
+   { t:"맛나식품 '매콤치즈라면', 한 달 만에 1천만 개 팔려", fx:{ramen:9},
+     b:"맛나식품의 신제품 '매콤치즈라면'이 나온 지 한 달 만에 1천만 개가 팔렸다. 밀가루 값도 조금씩 내려가고 있다." } ],
+ [ { t:"푸른바다수산, 폐수 몰래 바다에 버려… 양식장 물고기 떼죽음", fx:{fish:-40},
+     b:"푸른바다수산이 처리하지 못한 폐수를 밤마다 몰래 바다에 버린 사실이 밝혀졌다. 근처 양식장 물고기가 떼죽음을 당해 어민들이 큰 피해를 입었다. 정부는 공장에 영업정지 처분을 내렸다." },
+   { t:"뚝딱토이 협력 공장 노동자들 '석 달째 월급 못 받아'", fx:{toy:-18},
+     b:"로보킹을 만드는 협력 공장 노동자들이 밤샘 근무를 했는데도 석 달째 월급을 받지 못했다고 밝혔다. 뚝딱토이는 '협력 공장의 일이라 우리 책임이 아니다'라고 했다." } ],
+ [ { t:"번개패드 일부 배터리 과열… 번개전자 '모두 무료 교환, 진심으로 사과'", fx:{bolt:-12},
+     b:"번개패드 일부 제품에서 배터리가 뜨거워지는 문제가 발견됐다. 번개전자는 문제를 발견한 지 하루 만에 사과하고, 판매한 모든 제품을 무료로 바꿔 주겠다고 발표했다." },
+   { t:"튼튼건설 노동조합 파업… 신도시 공사 멈춰", fx:{build:-25},
+     b:"대화를 거부당한 튼튼건설 노동자들이 파업에 들어갔다. 신도시 아파트 공사가 멈추면서 입주가 늦어질 수 있다는 걱정이 커지고 있다." } ],
+ [ { t:"'뚝딱토이 안 사요'… 불매 운동 확산, 대형마트도 판매 중단", fx:{toy:-30},
+     b:"협력 공장 노동자 소식이 알려지자 부모들 사이에서 '뚝딱토이 장난감을 사지 않겠다'는 움직임이 퍼졌다. 대형마트들도 로보킹 판매를 멈췄다." },
+   { t:"번개전자 '빠르고 솔직한 사과' 칭찬… 판매 다시 늘어", fx:{bolt:15},
+     b:"배터리 문제에 빠르게 대응한 번개전자에 '믿을 수 있는 회사'라는 평가가 이어졌다. 번개패드 판매량이 다시 늘고 있다." } ],
+ [ { t:"정부 '환경법 어긴 회사, 3년 동안 공공사업 참여 금지'", fx:{chem:-20, fish:-15},
+     b:"정부가 환경법을 크게 어긴 회사는 3년 동안 나라에서 하는 사업에 참여할 수 없도록 했다. 반짝화학과 푸른바다수산이 첫 대상이 됐다." },
+   { t:"초록에너지, 바다 위 풍력발전단지 완공", fx:{green:15},
+     b:"초록에너지가 바다 위에 거대한 풍력발전단지를 완공하고 전기를 팔기 시작했다. 10만 가구가 쓸 수 있는 양이다." } ],
+ [ { t:"튼튼건설, 안전 관리 소홀로 공공 공사 참여 제한", fx:{build:-15},
+     b:"정부는 노동자 안전을 소홀히 한 튼튼건설이 1년 동안 나라에서 하는 공사에 참여할 수 없도록 처분했다." },
+   { t:"씽씽모터스 '바람' 판매 목표 달성… 맛나식품도 수출 신기록", fx:{car:8, ramen:6},
+     b:"씽씽모터스의 새 전기차 '바람'이 올해 판매 목표를 넘겼다. 맛나식품도 매콤치즈라면 인기에 힘입어 수출 신기록을 세웠다." } ],
+];
+
+/* 기사 없는 날에도 시장은 조금씩 움직임 (회차 1~11, %) */
+const NOISE = {
+ green:[1,2,-1,2,1,3,2,-1,2,1,2],
+ bolt: [1,-1,2,1,0,1,2,-2,2,1,2],
+ ramen:[0,-1,1,0,1,0,1,0,-1,1,0],
+ car:  [2,-4,3,-2,-6,-5,-8,4,6,-7,3],
+ chem: [0,3,2,-2,-4,-3,-5,-6,-2,-3,-2],
+ fish: [2,3,2,2,-2,-3,-5,-4,-3,-2,-2],
+ build:[2,1,2,3,-3,-4,-3,-5,-4,-3,-2],
+ toy:  [2,3,4,3,2,-4,-2,-5,-3,-4,-2],
+};
+
+/* 교사 발문 (0~11) */
+const ASK = [
+ "회사 소개를 읽고 투자하고 싶은 회사와 그 까닭을 말해 보자. 걱정되는 회사는 없을까?",
+ "반짝화학 기사의 '좋은 소식' 속에 숨은 걱정거리는 무엇일까?",
+ "'밤낮없이 만들고 있다'는 말에서 떠오르는 사람들은 누구일까? 그 사람들은 괜찮을까?",
+ "생산량은 2배인데 폐수 처리 시설은 그대로라면 어떤 일이 생길까?",
+ "회사는 '문제없다', 주민은 '문제 있다'고 함. 투자자는 누구 말을 더 주의 깊게 봐야 할까?",
+ "회사가 노동자의 대화 요청을 계속 거절하면 앞으로 어떤 일이 생길 수 있을까?",
+ "반짝화학 주식을 가진 사람은 왜 큰 손해를 봤을까? 미리 알 수 있는 신호는 무엇이었을까?",
+ "뚝딱토이는 '우리 책임이 아니다'라고 했음. 소비자들은 어떻게 반응할까?",
+ "번개전자와 뚝딱토이는 문제가 생겼을 때 어떻게 다르게 행동했을까?",
+ "소비자의 선택(사지 않기·사기)이 기업의 주가에 어떤 영향을 줄까?",
+ "마지막 투자 기회임. 지금까지의 기사를 다시 보고 최종 결정을 내려 보자.",
+ "주가를 크게 떨어뜨린 원인은 무엇이었을까? 기업이 지켜야 할 사회적 책임은 무엇일까?",
+];
+
+/* ══════════ 주가 계산 ══════════ */
+const PRICE = {};
+for (const c of CO){
+  let p = c.p0; const a = [p];
+  for (let r = 1; r <= END; r++){
+    const pct = NEWS[r].reduce((s, n) => s + (n.fx[c.id] || 0), 0) + NOISE[c.id][r-1];
+    p = p * (1 + pct / 100);
+    a.push(Math.round(p / 50) * 50);
+  }
+  PRICE[c.id] = a;
+}
+
+/* ══════════ 도구 ══════════ */
+const $ = s => document.querySelector(s);
+const app = $("#app"), sheet = $("#sheet");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const pctT = x => (x > 0.0005 ? "▲ " : x < -0.0005 ? "▼ " : "") + Math.abs(x * 100).toFixed(1) + "%";
+const cls = x => x > 0.0005 ? "up" : x < -0.0005 ? "dn" : "";
+const chg = (id, r) => r ? PRICE[id][r] / PRICE[id][r-1] - 1 : 0;
+const logo = (c, s = 40) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true" style="flex:none"><rect width="40" height="40" rx="11" fill="${c.c}"/>${c.g.replaceAll("%c", c.c)}</svg>`;
+const BRAND = `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1a1606"/><path d="M9 33l9-9 7 6 13-15" stroke="#ffcb2b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h8v8" stroke="#ffcb2b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const roundName = r => r === 0 ? "개장 준비" : r >= END ? "최종 결산" : `${r}회차 아침`;
+const value = (p, r = G.round) => (p.cash || 0) + Object.entries(p.hold || {}).reduce((s, [id, q]) => s + q * (PRICE[id]?.[r] || 0), 0);
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+const ss = {
+  get(k){ try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch {} },
+};
+let toastT;
+function toast(msg, ms = 2400){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms);
+}
+function spark(id, r, w = 240, h = 42){
+  const a = PRICE[id].slice(0, r + 1);
+  if (a.length < 2) return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/></svg>`;
+  const mn = Math.min(...a), mx = Math.max(...a), rg = mx - mn || 1;
+  const pts = a.map((v, i) => `${(i / END * w).toFixed(1)},${(h - 4 - (v - mn) / rg * (h - 8)).toFixed(1)}`).join(" ");
+  const col = a[a.length-1] >= a[0] ? "var(--up)" : "var(--dn)";
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${(h - 4 - (a[0] - mn) / rg * (h - 8)).toFixed(1)}" x2="${w}" y2="${(h - 4 - (a[0] - mn) / rg * (h - 8)).toFixed(1)}" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function bigChart(id, r, W = 360, H = 170){
+  const L = 16, R = 18, T = 18, B = 24;
+  const a = PRICE[id].slice(0, r + 1);
+  const mn = Math.min(...a) * 0.97, mx = Math.max(...a) * 1.03, rg = mx - mn || 1;
+  const x = i => L + i / END * (W - L - R), y = v => T + (1 - (v - mn) / rg) * (H - T - B);
+  const pts = a.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const col = a[a.length-1] >= a[0] ? "var(--up)" : "var(--dn)";
+  let ticks = "";
+  for (let i = 0; i <= END; i++) ticks += `<text x="${x(i)}" y="${H - 6}" font-size="12" text-anchor="middle" fill="${i <= r ? "var(--mut)" : "var(--line)"}">${i === END ? "결산" : i}</text>`;
+  const dots = a.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === a.length-1 ? 4 : 2.2}" fill="${col}"/>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${CM[id].name} 주가 흐름"><line x1="${L}" x2="${W-R}" y1="${y(a[0])}" y2="${y(a[0])}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L}" y="${y(a[0]) - 5}" font-size="12" fill="var(--mut)">처음 ${won(a[0])}</text>${a.length > 1 ? `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>` : ""}${dots}${ticks}</svg>`;
+}
+
+/* ══════════ 저장소 (Firebase / 체험) ══════════ */
+let api = null, DEMO = false, NOTE = "", G = { round:0 }, PL = new Map(), loaded = false, view = "login";
+
+async function firebaseApi(){
+  const A = await import(FB + "/firebase-app.js");
+  const F = await import(FB + "/firebase-firestore.js");
+  const fbApp = A.initializeApp(FIREBASE_CONFIG, "stockgame");
+  const db = F.getFirestore(fbApp);
+  const stateRef = F.doc(db, ROOM, GAME_ID);
+  const col = F.collection(db, ROOM, GAME_ID, "players");
+  const lim = p => Promise.race([p, new Promise((_, j) => setTimeout(() => j(Object.assign(new Error("timeout"), { code:"timeout" })), 12000))]);
+  return {
+    onState(cb, err){ return F.onSnapshot(stateRef, s => cb(s.exists() ? s.data() : { round:0 }), err); },
+    onPlayers(cb, err){ return F.onSnapshot(col, s => cb(s.docs.map(d => d.data())), err); },
+    setState(x){ return lim(F.setDoc(stateRef, x, { merge:true })); },
+    savePlayer(p){ return lim(F.setDoc(F.doc(col, String(p.no)), p)); },
+    patchPlayer(no, x){ return lim(F.setDoc(F.doc(col, String(no)), x, { merge:true })); },
+    async reset(){
+      const s = await F.getDocs(col); const b = F.writeBatch(db);
+      s.forEach(d => b.delete(d.ref)); b.set(stateRef, { round:0, at:Date.now() });
+      await lim(b.commit());
+    },
+  };
+}
+
+function seedBots(pl){
+  let s = 20261214; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (const no of STUDENT_NOS){
+    const ids = CO.map(c => c.id);
+    for (let i = ids.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    const pick = ids.slice(0, 2 + Math.floor(rnd() * 2));
+    let cash = START_CASH; const hold = {}, cost = {};
+    for (const id of pick){ const q = Math.floor(START_CASH / pick.length / PRICE[id][0]); hold[id] = q; cost[id] = q * PRICE[id][0]; cash -= q * PRICE[id][0]; }
+    pl[no] = { no, bot:true, pin:"", cash, hold, cost, memo:{}, log:[] };
+  }
+}
+function localApi(){
+  const KEY = "stockgame-demo-v1";
+  let st = { round:0 }, pl = {};
+  try { const s = JSON.parse(ls.get(KEY)); if (s && s.st) { st = s.st; pl = s.pl || {}; } } catch {}
+  if (!Object.keys(pl).length) seedBots(pl);
+  const sS = new Set(), sP = new Set();
+  const emit = () => {
+    ls.set(KEY, JSON.stringify({ st, pl }));
+    sS.forEach(f => f({ ...st }));
+    sP.forEach(f => f(Object.values(pl).map(x => JSON.parse(JSON.stringify(x)))));
+  };
+  return {
+    onState(cb){ sS.add(cb); setTimeout(() => cb({ ...st }), 0); return () => sS.delete(cb); },
+    onPlayers(cb){ sP.add(cb); setTimeout(() => cb(Object.values(pl).map(x => JSON.parse(JSON.stringify(x)))), 0); return () => sP.delete(cb); },
+    async setState(x){ Object.assign(st, x); emit(); },
+    async savePlayer(p){ pl[p.no] = JSON.parse(JSON.stringify(p)); emit(); },
+    async patchPlayer(no, x){ pl[no] = { ...pl[no], ...x }; emit(); },
+    async reset(){ st = { round:0 }; pl = {}; seedBots(pl); emit(); },
+  };
+}
+const newPlayer = (no, pin) => ({ no, pin, cash:START_CASH, hold:{}, cost:{}, memo:{}, log:[], at:Date.now() });
+
+/* ══════════ 로그인 ══════════ */
+const L = { no:null, err:"" };
+function startBand(){
+  const tk = CO.map(c => `<div class="tk">${logo(c, 34)}<div>${c.name}<small>${won(PRICE[c.id][Math.min(G.round, END)])}</small></div></div>`).join("");
+  return `<header class="band"><div class="wrap">
+    <div class="bandin"><div class="brand">${BRAND}<div><h1>새싹 증권거래소</h1><div class="sub">사회 경제 단원 · 10일간의 모의 주식 투자 · 지금 ${roundName(G.round)}</div></div></div></div>
+    <svg class="hero-line" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92 L80 80 L150 86 L230 60 L300 66 L370 40 L430 52 L500 30 L560 72 L610 96 L680 88 L760 58 L830 64 L900 34 L1000 20" fill="none" stroke="#1a1606" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 92 L80 80 L150 86 L230 60 L300 66 L370 40 L430 52 L500 30 L560 72 L610 96 L680 88 L760 58 L830 64 L900 34 L1000 20 V120 H0Z" fill="rgb(26 22 6/.08)"/></svg>
+    <div class="ticker" aria-label="오늘의 시세">${tk}</div>
+  </div></header>`;
+}
+function renderLogin(){
+  view = "login";
+  const nums = STUDENT_NOS.map(n => `<button class="nb ${L.no === n ? "on" : ""}" data-no="${n}" aria-pressed="${L.no === n}">${n}</button>`).join("");
+  let pinBox = "";
+  if (L.no){
+    const ex = PL.get(L.no), has = ex && !ex.bot && ex.pin;
+    pinBox = `<form id="pinf" class="pinf" autocomplete="off">
+      <label for="pin">${has ? `${L.no}번 비밀번호 4자리` : `${L.no}번 새 비밀번호 4자리 만들기`}</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*">
+      <button class="cta" type="submit">${has ? "들어가기" : "만들고 시작하기"}</button>
+      ${L.err ? `<p class="err">${esc(L.err)}</p>` : ""}
+      ${has ? "" : `<p class="hint">이 비밀번호로 10일 동안 들어와요. 잊으면 선생님께 말씀드려요.</p>`}
+    </form>`;
+  }
+  app.innerHTML = `${startBand()}
+  <main class="wrap stack-y">
+    ${NOTE ? `<div class="note">${NOTE}</div>` : ""}
+    <section class="card"><h2>내 번호를 눌러요</h2>
+      <p class="hint">처음 받는 돈은 ${won(START_CASH)}. 매일 아침 기사를 읽고 주식을 사고팔아요.</p>
+      <div class="nums">${loaded ? nums : '<p class="hint">불러오는 중…</p>'}</div>${pinBox}</section>
+    <button class="tlink" id="tlink">교사 화면</button>
+  </main>`;
+  app.querySelectorAll(".nb").forEach(b => b.onclick = () => { L.no = +b.dataset.no; L.err = ""; renderLogin(); $("#pin")?.focus(); });
+  $("#tlink").onclick = () => { location.hash = "teacher"; };
+  const f = $("#pinf");
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const v = $("#pin").value.trim();
+    if (!/^\d{4}$/.test(v)){ L.err = "숫자 4자리로 입력해요."; renderLogin(); return; }
+    const ex = PL.get(L.no);
+    if (ex && !ex.bot && ex.pin){
+      if (ex.pin !== v){ L.err = "비밀번호가 달라요."; renderLogin(); return; }
+      enter(L.no); return;
+    }
+    const p = ex && !ex.bot ? { ...ex, pin:v } : newPlayer(L.no, v);
+    try { await api.savePlayer(p); enter(L.no); }
+    catch (err){ console.error(err); L.err = "저장하지 못했어요. 인터넷 연결을 확인해요."; renderLogin(); }
+  };
+}
+
+/* ══════════ 학생 화면 ══════════ */
+const S = { no:null, tab:"news", sheet:null, qty:1, sig:"", lastRound:null, busy:false };
+function enter(no){
+  S.no = no; S.tab = G.round >= END ? "result" : "news"; S.sig = ""; S.lastRound = G.round;
+  ls.set("stockgame-me", String(no)); L.no = null; L.err = "";
+  view = "student"; renderStudent(true);
+}
+function logout(){ ls.del("stockgame-me"); S.no = null; closeSheet(); renderLogin(); }
+function ranking(){
+  return [...PL.values()].map(p => ({ no:p.no, bot:!!p.bot, v:value(p) })).sort((a, b) => b.v - a.v);
+}
+function renderStudent(force){
+  const me = PL.get(S.no);
+  if (!me || me.bot){ if (loaded){ logout(); } return; }
+  const sig = JSON.stringify([G.round, me, G.round >= END ? ranking() : 0]);
+  if (!force && sig === S.sig) return;
+  S.sig = sig;
+  if (S.lastRound !== null && G.round !== S.lastRound){
+    S.draft = undefined;
+    if (G.round > S.lastRound) { S.tab = G.round >= END ? "result" : "news"; toast(G.round >= END ? "최종 결산 기사가 나왔어요!" : `${G.round}회차 아침 기사가 나왔어요!`); }
+    S.lastRound = G.round;
+  }
+  const r = G.round, v = value(me), pr = v / START_CASH - 1;
+  const tabs = [...(r >= END ? [["result","최종 결과"]] : []), ["news","오늘의 기사"], ["market","주식 시장"], ["wallet","내 지갑"]];
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
+  const body = S.tab === "news" ? tabNews() : S.tab === "market" ? tabMarket(me) : S.tab === "wallet" ? tabWallet(me) : tabResult(me);
+  app.innerHTML = `<header class="band"><div class="wrap">
+    <div class="bandin">
+      <div class="brand">${BRAND}<div><h1>새싹 증권거래소</h1><div class="sub">${me.no}번 · ${roundName(r)}${DEMO ? " · 체험 모드" : ""}</div></div></div>
+      <div class="asset"><div class="lbl">내 총자산</div><div class="big num">${won(v)}</div><div class="chg ${cls(pr)}">${pctT(pr)} <span style="opacity:.7">처음보다</span></div></div>
+    </div>
+    <nav class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join("")}</nav>
+  </div></header>
+  <main class="wrap stack-y">${NOTE ? `<div class="note">${NOTE}</div>` : ""}${body}
+    <button class="tlink" id="out">${me.no}번 나가기 (다른 친구가 쓸 때)</button></main>`;
+  app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderStudent(true); scrollTo({ top:0 }); });
+  app.querySelectorAll("[data-co]").forEach(b => b.onclick = () => openSheet(b.dataset.co));
+  $("#out").onclick = logout;
+  bindWallet(me);
+  if (S.sheet) renderSheet();
+}
+
+function paper(n, r, big){
+  const chips = Object.keys(n.fx).map(id => `<button class="chip" data-co="${id}">${logo(CM[id], 26)}${CM[id].name} <span class="${cls(chg(id, r))}">${pctT(chg(id, r))}</span></button>`).join("");
+  return `<article class="paper"><div class="mast"><b>새싹경제신문</b><span>${r >= END ? "결산 특별판" : `${r}회차 아침판`}</span></div>
+    <h3>${n.t}</h3><p>${n.b}</p><div class="chips">${chips}</div></article>`;
+}
+function pastNews(r){
+  let items = "";
+  for (let i = Math.min(r, END) - 1; i >= 1; i--) for (const n of NEWS[i])
+    items += `<div class="pastitem"><small>${i}회차</small><b>${n.t}</b><p>${n.b}</p></div>`;
+  return items ? `<details class="past"><summary>지난 기사 다시 보기</summary><div class="pastlist">${items}</div></details>` : "";
+}
+function tabNews(){
+  const r = G.round;
+  if (r === 0){
+    return `<section class="card"><div class="sect-h"><h2>개장 준비: 투자 규칙</h2></div>
+      <ul class="rules">
+        <li>처음 받는 돈은 <b>${won(START_CASH)}</b>임. 8개 회사 가운데 골라 주식을 삼.</li>
+        <li>매일 아침 <b>기사 1~2개</b>가 공개되고, 기사 내용에 따라 주가가 오르내림.</li>
+        <li>주식은 1주 단위로 사고팔 수 있음. 여러 회사에 나누어 투자해도 됨.</li>
+        <li>10회차 아침까지 거래할 수 있고, 마지막 결산 기사가 나오면 총자산으로 결과를 발표함.</li>
+        <li>회사 소개와 기사를 꼼꼼히 읽고 <b>어떤 회사인지</b> 생각해 보기.</li>
+      </ul></section>
+      <section><div class="sect-h"><h2>회사 소개</h2><span>눌러서 자세히 보고 주식 사기</span></div>
+      <div class="grid">${CO.map(c => `<article class="intro">${logo(c, 44)}<div><b>${c.name}</b> <small style="color:var(--mut);font-weight:700">${c.sec}</small><p>${c.desc}</p><ul>${c.facts.map(f => `<li>${f}</li>`).join("")}</ul><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px"><b class="num" style="font-size:16px">1주 ${won(PRICE[c.id][0])}</b><button class="ghost" data-co="${c.id}">자세히 보고 사기</button></div></div></article>`).join("")}</div></section>
+      <div class="ask"><small>생각해 보기</small>${ASK[0]}</div>`;
+  }
+  return `<section><div class="sect-h"><h2>${r >= END ? "결산 기사" : `${r}회차 아침 기사`}</h2><span>기사에 나온 회사를 누르면 바로 거래할 수 있어요</span></div>
+    <div class="papers">${NEWS[r].map(n => paper(n, r)).join("")}</div>
+    <div class="ask"><small>생각해 보기</small>${ASK[r]}</div>${pastNews(r)}</section>`;
+}
+function tabMarket(me){
+  const r = G.round;
+  return `<section><div class="sect-h"><h2>주식 시장 · ${roundName(r)}</h2><span class="legend"><span class="up">▲ 빨강은 오름</span> · <span class="dn">▼ 파랑은 내림</span></span></div>
+  <div class="grid">${CO.map(c => {
+    const q = me.hold?.[c.id] || 0, d = chg(c.id, r);
+    return `<button class="co" data-co="${c.id}">${logo(c, 44)}<span><b>${c.name}</b><small>${c.sec}</small></span>
+      <span class="pr num">${won(PRICE[c.id][r])}<small class="${cls(d)}">${r ? pctT(d) : "시작 가격"}</small></span>
+      ${spark(c.id, r)}<span class="own ${q ? "has" : ""}">${q ? `가진 주식 ${q}주 · ${won(q * PRICE[c.id][r])}` : "아직 없음"}</span></button>`;
+  }).join("")}</div></section>`;
+}
+function tabWallet(me){
+  const r = G.round, v = value(me), stock = v - me.cash;
+  const held = CO.filter(c => (me.hold?.[c.id] || 0) > 0);
+  const seg = held.map(c => `<span style="width:${(me.hold[c.id] * PRICE[c.id][r] / v * 100).toFixed(2)}%;background:${c.c}" title="${c.name}"></span>`).join("") + `<span style="width:${(me.cash / v * 100).toFixed(2)}%;background:var(--line)" title="현금"></span>`;
+  const lg = held.map(c => `<span><i style="background:${c.c}"></i>${c.name} ${(me.hold[c.id] * PRICE[c.id][r] / v * 100).toFixed(0)}%</span>`).join("") + `<span><i style="background:var(--line)"></i>현금 ${(me.cash / v * 100).toFixed(0)}%</span>`;
+  const rows = held.map(c => {
+    const q = me.hold[c.id], now = q * PRICE[c.id][r], cost = me.cost?.[c.id] || now, pl = now - cost;
+    return `<tr><td data-l="회사"><span class="cname">${logo(c, 26)}${c.name}</span></td><td class="r num" data-l="수량">${q}주</td><td class="r num" data-l="평균 산 값">${won(cost / q)}</td><td class="r num" data-l="지금 가격">${won(PRICE[c.id][r])}</td><td class="r num" data-l="평가 금액">${won(now)}</td><td class="r num ${cls(pl)}" data-l="손익">${pl > 0 ? "+" : ""}${won(pl)}<br><small>${pctT(pl / cost)}</small></td></tr>`;
+  }).join("");
+  const log = (me.log || []).slice(-12).reverse().map(x => `<li>${x.r === 0 ? "개장 준비" : x.r + "회차"} · ${CM[x.id]?.name} ${x.q}주 ${x.s === "buy" ? "삼" : "팖"} (1주 ${won(x.p)})</li>`).join("");
+  const memo = S.draft ?? (me.memo?.[r] || "");
+  return `<section class="sumrow">
+      <div class="sum"><small>현금</small><b class="num">${won(me.cash)}</b></div>
+      <div class="sum"><small>주식 평가 금액</small><b class="num">${won(stock)}</b></div>
+      <div class="sum"><small>총자산</small><b class="num">${won(v)}</b></div>
+      <div class="sum"><small>수익률</small><b class="num ${cls(v / START_CASH - 1)}">${pctT(v / START_CASH - 1)}</b></div>
+    </section>
+    <section class="card"><div class="sect-h"><h2>내 돈은 어디에?</h2><span>투자 비중</span></div>
+      <div class="mix">${seg}</div><div class="mixl">${lg}</div></section>
+    <section class="card"><div class="sect-h"><h2>가진 주식</h2></div>
+      ${rows ? `<table class="stack"><thead><tr><th>회사</th><th class="r">수량</th><th class="r">평균 산 값</th><th class="r">지금 가격</th><th class="r">평가 금액</th><th class="r">손익</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="hint">아직 산 주식이 없어요. '주식 시장'에서 회사를 눌러 사 보세요.</p>`}</section>
+    <section class="card memo"><div class="sect-h"><h2>오늘의 투자 메모</h2><span>${roundName(r)} · 선생님이 볼 수 있어요</span></div>
+      <label for="memo" class="hint" style="display:block;margin:0 0 6px">어떤 기사를 보고 어떤 결정을 했나요?</label>
+      <textarea id="memo" maxlength="300" placeholder="예) 공장 주변 주민 신고 기사를 보고 걱정돼서 반짝화학 주식을 팔았다.">${esc(memo)}</textarea>
+      <div class="row"><button class="cta" id="memosave">메모 저장</button></div></section>
+    ${log ? `<section class="card"><div class="sect-h"><h2>최근 거래</h2></div><ul class="log">${log}</ul></section>` : ""}`;
+}
+function bindWallet(me){
+  const t = $("#memo"); if (!t) return;
+  t.oninput = () => { S.draft = t.value; };
+  $("#memosave").onclick = async () => {
+    const memo = { ...(me.memo || {}), [G.round]: t.value.trim().slice(0, 300) };
+    try { await api.patchPlayer(me.no, { memo }); S.draft = undefined; toast("메모를 저장했어요"); }
+    catch (e){ console.error(e); toast("저장하지 못했어요. 인터넷 연결을 확인해요."); }
+  };
+}
+function tabResult(me){
+  const rk = ranking(), my = rk.findIndex(x => x.no === me.no) + 1, v = value(me, END), pr = v / START_CASH - 1;
+  const rev = [...CO].sort((a, b) => (PRICE[b.id][END] / b.p0) - (PRICE[a.id][END] / a.p0)).map(c => {
+    const t = PRICE[c.id][END] / c.p0 - 1;
+    return `<article class="rv" style="--c:${c.c}"><div class="top">${logo(c, 40)}<b>${c.name}</b><span class="tot ${cls(t)}">${pctT(t)}</span></div>
+      <div class="esg"><span class="g${c.env}">환경 ${GRADE[c.env]}</span><span class="g${c.lab}">노동자 대우 ${GRADE[c.lab]}</span></div>
+      ${bigChart(c.id, END)}<p>${c.verdict}</p></article>`;
+  }).join("");
+  return `<section class="result-hero"><div style="font-weight:800">${me.no}번의 최종 총자산</div><div class="big num">${won(v)}</div>
+      <div class="chg ${cls(pr)}" style="font-size:20px">${pctT(pr)} <span style="color:#fff;opacity:.8">처음 ${won(START_CASH)}보다</span></div>
+      <div class="rk">우리 반 ${rk.length}명 가운데 ${my}등</div></section>
+    <section><div class="sect-h"><h2>회사의 진짜 모습</h2><span>처음 가격 → 결산 가격</span></div><div class="reveal">${rev}</div></section>
+    <section class="card"><div class="sect-h"><h2>돌아보기</h2></div><ul class="rules">
+      <li>주가가 크게 떨어진 회사들의 공통점은 무엇이었나요?</li>
+      <li>기업이 이익만 좇을 때 누가 피해를 보나요?</li>
+      <li>앞으로 나는 어떤 기업의 물건을 사고, 어떤 기업에 투자하고 싶나요?</li></ul></section>`;
+}
+
+/* ── 회사 상세 · 거래 ── */
+function openSheet(id){ S.sheet = id; S.qty = 1; renderSheet(); sheet.hidden = false; $("#x")?.focus(); }
+function closeSheet(){ S.sheet = null; sheet.hidden = true; sheet.innerHTML = ""; }
+sheet.onclick = e => { if (e.target === sheet) closeSheet(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && S.sheet) closeSheet(); });
+function renderSheet(){
+  const me = PL.get(S.no); if (!me || !S.sheet) return;
+  const c = CM[S.sheet], r = G.round, p = PRICE[c.id][r], own = me.hold?.[c.id] || 0, maxBuy = Math.floor(me.cash / p), d = chg(c.id, r);
+  const news = [];
+  for (let i = Math.min(r, END); i >= 1; i--) for (const n of NEWS[i]) if (n.fx[c.id] !== undefined) news.push(`<div class="pastitem"><small>${i >= END ? "결산" : i + "회차"}</small><b>${n.t}</b></div>`);
+  const open = r < END;
+  sheet.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${c.name}">
+    <div class="ph">${logo(c, 48)}<div><h2>${c.name}</h2><div class="hint" style="margin:0">${c.sec}</div></div><button class="x" id="x" aria-label="닫기">✕</button></div>
+    <div class="bigp num">${won(p)} <span class="${cls(d)}" style="font-size:18px">${r ? pctT(d) : ""}</span></div>
+    ${bigChart(c.id, r, 600, 200)}
+    ${open ? `<div class="trade">
+      <div class="tline"><span>가진 주식 <b>${own}주</b></span><span>내 현금 <b>${won(me.cash)}</b></span><span>살 수 있는 최대 <b>${maxBuy}주</b></span></div>
+      <div class="qty"><button data-q="-10">−10</button><button data-q="-1">−1</button><input id="qty" type="number" min="1" inputmode="numeric" value="${S.qty}" aria-label="수량"><button data-q="1">+1</button><button data-q="10">+10</button></div>
+      <div class="qcost" id="qcost"></div>
+      <div class="tbtns"><button class="buy" id="buy">사기</button><button class="sell" id="sell">팔기</button></div>
+      <div class="tq"><button id="qmax">살 수 있는 만큼</button><button id="qall">가진 것 모두</button></div>
+    </div>` : `<div class="trade closed">거래가 끝났어요. '최종 결과'에서 회사의 진짜 모습을 확인해요.</div>`}
+    <div style="margin-top:16px"><h3 style="font-size:20px;margin-bottom:6px">회사 소개</h3><p style="margin:0 0 8px">${c.desc}</p><ul class="rules">${c.facts.map(f => `<li>${f}</li>`).join("")}</ul></div>
+    ${news.length ? `<div style="margin-top:16px"><h3 style="font-size:20px;margin-bottom:6px">이 회사 관련 기사</h3><div class="pastlist">${news.join("")}</div></div>` : ""}
+  </div>`;
+  $("#x").onclick = closeSheet;
+  if (!open) return;
+  const qi = $("#qty");
+  const upd = () => { const q = S.qty; $("#qcost").innerHTML = `${q}주 × ${won(p)} = <b class="num">${won(q * p)}</b>`; $("#buy").disabled = q > maxBuy || S.busy; $("#sell").disabled = q > own || S.busy; };
+  const setQ = q => { S.qty = Math.max(1, Math.min(9999, Math.floor(q) || 1)); qi.value = S.qty; upd(); };
+  sheet.querySelectorAll("[data-q]").forEach(b => b.onclick = () => setQ(S.qty + +b.dataset.q));
+  qi.oninput = () => { S.qty = Math.max(1, Math.floor(+qi.value) || 1); upd(); };
+  $("#qmax").onclick = () => setQ(Math.max(1, maxBuy));
+  $("#qall").onclick = () => setQ(Math.max(1, own));
+  $("#buy").onclick = () => trade(c.id, S.qty, "buy");
+  $("#sell").onclick = () => trade(c.id, S.qty, "sell");
+  upd();
+}
+async function trade(id, q, side){
+  if (S.busy || G.round >= END) return;
+  const cur = PL.get(S.no); if (!cur) return;
+  const me = JSON.parse(JSON.stringify(cur)); me.hold ||= {}; me.cost ||= {};
+  const p = PRICE[id][G.round], h = me.hold[id] || 0;
+  if (side === "buy"){
+    if (q * p > me.cash) return toast("현금이 모자라요");
+    me.cash -= q * p; me.hold[id] = h + q; me.cost[id] = (me.cost[id] || 0) + q * p;
+  } else {
+    if (q > h) return toast("가진 주식보다 많이 팔 수 없어요");
+    const avg = (me.cost[id] || h * p) / h;
+    me.cash += q * p; me.hold[id] = h - q; me.cost[id] = Math.round(avg * (h - q));
+    if (!me.hold[id]){ delete me.hold[id]; delete me.cost[id]; }
+  }
+  me.log = [...(me.log || []), { r:G.round, id, s:side, q, p }].slice(-150); me.at = Date.now();
+  S.busy = true;
+  try { await api.savePlayer(me); S.qty = 1; toast(`${CM[id].name} ${q}주를 ${side === "buy" ? "샀어요" : "팔았어요"}`); }
+  catch (e){ console.error(e); toast("거래하지 못했어요. 인터넷 연결을 확인해요."); }
+  finally { S.busy = false; if (S.sheet) renderSheet(); }
+}
+
+/* ══════════ 교사 화면 ══════════ */
+const T = { arm:null, armT:null };
+function arm(k){ T.arm = k; clearTimeout(T.armT); T.armT = setTimeout(() => { T.arm = null; renderTeacher(); }, 4000); renderTeacher(); }
+function renderTeacherGate(){
+  view = "teacher";
+  app.innerHTML = `<header class="band"><div class="wrap bandin"><div class="brand">${BRAND}<div><h1>교사 화면</h1><div class="sub">새싹 증권거래소</div></div></div></div></header>
+  <main class="wrap"><form id="tg" class="card pinf" style="max-width:420px">
+    <label for="tpw">교사 비밀번호</label><input id="tpw" type="password" inputmode="numeric" autocomplete="off">
+    <button class="cta" type="submit">들어가기</button><p class="err" id="tge"></p></form>
+    <button class="tlink" id="back">학생 화면으로</button></main>`;
+  $("#tpw").focus();
+  $("#tg").onsubmit = e => { e.preventDefault(); if ($("#tpw").value === TEACHER_PW){ ss.set("stockgame-t", "1"); renderTeacher(); } else $("#tge").textContent = "비밀번호가 달라요."; };
+  $("#back").onclick = () => { location.hash = ""; };
+}
+function renderTeacher(){
+  if (ss.get("stockgame-t") !== "1") return renderTeacherGate();
+  view = "teacher";
+  const r = G.round, players = [...PL.values()], rk = ranking(), real = players.filter(p => !p.bot);
+  const steps = Array.from({ length:END + 1 }, (_, i) => `<span class="${i < r ? "done" : i === r ? "now" : ""}" title="${roundName(i)}">${i === END ? "끝" : i}</span>`).join("");
+  const nextLabel = r >= END ? "게임 끝" : T.arm === "next" ? `한 번 더 누르면 ${r + 1 >= END ? "결산" : r + 1 + "회차"} 공개` : r + 1 >= END ? "결산 기사 공개 ▶" : `${r + 1}회차 기사 공개 ▶`;
+  const news = r === 0
+    ? `<div class="card"><h3 style="font-size:28px;margin-bottom:8px">개장 준비</h3><p style="font-size:19px;margin:0">학생들은 회사 소개를 읽고 첫 투자를 함. 준비가 끝나면 '1회차 기사 공개'를 누름.</p></div>`
+    : `<div class="papers">${NEWS[r].map(n => paper(n, r)).join("")}</div>`;
+  const board = CO.map(c => {
+    const d = chg(c.id, r), n = players.filter(p => (p.hold?.[c.id] || 0) > 0).length;
+    return `<div class="bd">${logo(c, 40)}<b>${c.name}</b><span class="pr num">${won(PRICE[c.id][r])}<small class="${cls(d)}">${r ? pctT(d) : "시작"}</small></span><span class="who">투자한 학생 ${n}명</span></div>`;
+  }).join("");
+  const rows = rk.map((x, i) => {
+    const p = PL.get(x.no), pr = x.v / START_CASH - 1;
+    const hold = CO.filter(c => (p.hold?.[c.id] || 0) > 0).map(c => `<span class="mini">${logo(c, 20)}${p.hold[c.id]}</span>`).join("") || `<span class="bot">현금만</span>`;
+    return `<tr><td data-l="순위"><b>${i + 1}</b></td><td data-l="번호"><b>${x.no}번</b>${p.bot ? ' <span class="bot">예시</span>' : ""}</td>
+      <td class="r num" data-l="총자산">${won(x.v)}</td><td class="r num ${cls(pr)}" data-l="수익률">${pctT(pr)}</td>
+      <td data-l="가진 주식">${hold}</td><td data-l="오늘 메모">${esc(p.memo?.[r] || "")}</td>
+      <td data-l="비밀번호">${p.bot ? "" : `<button class="ghost" data-pin="${x.no}" style="min-height:36px;font-size:13px">${T.arm === "pin" + x.no ? "정말 초기화?" : "비번 초기화"}</button>`}</td></tr>`;
+  }).join("");
+  const plan = CO.map(c => {
+    const a = PRICE[c.id], peak = Math.max(...a.slice(0, 6)), t = a[END] / a[0] - 1;
+    const bad = c.env === 1 || c.lab === 1;
+    return `<div><span class="tag ${bad ? "g1" : c.env + c.lab >= 5 ? "g3" : "g2"}">${bad ? (c.env === 1 ? "환경 위반" : "노사 갈등") : c.env + c.lab >= 5 ? "착한 기업" : "보통"}</span> <b>${c.name}</b> 처음 ${won(a[0])} → 최고 ${won(peak)} → 결산 ${won(a[END])} <span class="${cls(t)}">(${pctT(t)})</span></div>`;
+  }).join("");
+  const sched = NEWS.map((list, i) => i ? `<div><b>${i === END ? "결산" : i + "회차"}</b> ${list.map(n => `${n.t} <span class="bot">(${Object.entries(n.fx).map(([k, v]) => `${CM[k].name} ${v > 0 ? "+" : ""}${v}%`).join(", ")})</span>`).join(" / ")}</div>` : "").join("");
+  app.innerHTML = `<header class="band"><div class="wrap">
+    <div class="bandin"><div class="brand">${BRAND}<div><h1>교사 화면 · ${roundName(r)}</h1><div class="sub">접속한 학생 ${real.length}/${STUDENT_NOS.length}명${DEMO ? " · 체험 모드(이 기기에만 저장, 예시 학생 포함)" : ""}</div></div></div></div>
+    <div class="tbar"><div class="steps" aria-label="진행 상황">${steps}</div><span class="sp"></span>
+      <button class="prev ${T.arm === "prev" ? "armed" : ""}" id="prev" ${r === 0 ? "disabled" : ""}>${T.arm === "prev" ? "한 번 더 누르면 되돌림" : "◀ 이전 회차"}</button>
+      <button class="next ${T.arm === "next" ? "armed" : ""}" id="next" ${r >= END ? "disabled" : ""}>${nextLabel}</button></div>
+  </div></header>
+  <main class="wrap stack-y tv">
+    ${NOTE ? `<div class="note">${NOTE}</div>` : ""}
+    <section><div class="sect-h"><h2>${r === 0 ? "개장 준비" : r >= END ? "결산 기사" : `${r}회차 아침 기사`}</h2></div>${news}
+      <div class="ask"><small>발문</small>${ASK[Math.min(r, END)]}</div></section>
+    <section><div class="sect-h"><h2>시세판</h2><span>빨강 ▲ 오름 · 파랑 ▼ 내림</span></div><div class="board">${board}</div></section>
+    <section class="card"><div class="sect-h"><h2>학생 순위</h2><span>총자산 = 현금 + 가진 주식의 지금 가격</span></div>
+      ${rows ? `<div class="scroll"><table class="stack"><thead><tr><th>순위</th><th>번호</th><th class="r">총자산</th><th class="r">수익률</th><th>가진 주식</th><th>오늘 메모</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="hint">아직 들어온 학생이 없어요.</p>`}</section>
+    <details class="tnote"><summary>교사용 설계 노트 (화면에 띄우지 말 것)</summary>
+      <div class="plan" style="margin-top:6px">${plan}</div>
+      <h3 style="font-size:18px;margin:16px 0 6px">전체 기사 일정</h3><div class="plan">${sched}</div>
+      <p class="hint">위험 기업은 1~4회차에 오르다가 경고 기사 뒤 폭락하도록 설계함. 회사 소개와 초반 기사에 경고 신호를 숨겨 둠.</p></details>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between">
+      <button class="danger ${T.arm === "reset" ? "armed" : ""}" id="reset">${T.arm === "reset" ? "한 번 더 누르면 모든 기록 삭제" : "게임 처음부터 다시"}</button>
+      <button class="ghost" id="back">학생 화면으로</button></div>
+  </main>`;
+  $("#next").onclick = async () => {
+    if (T.arm !== "next") return arm("next");
+    T.arm = null;
+    try { await api.setState({ round:Math.min(END, r + 1), at:Date.now() }); toast(r + 1 >= END ? "결산 기사를 공개했어요" : `${r + 1}회차 기사를 공개했어요`); }
+    catch (e){ console.error(e); toast("공개하지 못했어요. 인터넷 연결을 확인해요."); renderTeacher(); }
+  };
+  $("#prev").onclick = async () => {
+    if (T.arm !== "prev") return arm("prev");
+    T.arm = null;
+    try { await api.setState({ round:Math.max(0, r - 1), at:Date.now() }); } catch (e){ console.error(e); toast("되돌리지 못했어요."); renderTeacher(); }
+  };
+  $("#reset").onclick = async () => {
+    if (T.arm !== "reset") return arm("reset");
+    T.arm = null;
+    try { await api.reset(); toast("새 게임을 준비했어요"); } catch (e){ console.error(e); toast("지우지 못했어요."); renderTeacher(); }
+  };
+  app.querySelectorAll("[data-pin]").forEach(b => b.onclick = async () => {
+    const k = "pin" + b.dataset.pin;
+    if (T.arm !== k) return arm(k);
+    T.arm = null;
+    try { await api.patchPlayer(+b.dataset.pin, { pin:"" }); toast(`${b.dataset.pin}번 비밀번호를 지웠어요. 새로 만들면 돼요.`); } catch (e){ console.error(e); toast("초기화하지 못했어요."); }
+  });
+  $("#back").onclick = () => { location.hash = ""; };
+}
+
+/* ══════════ 흐름 ══════════ */
+function refresh(){
+  if (view === "teacher"){ if (ss.get("stockgame-t") === "1") renderTeacher(); }
+  else if (S.no) renderStudent(false);
+  else if (view === "login"){ const pin = $("#pin"); if (!pin || (!pin.value && document.activeElement !== pin)) renderLogin(); }
+}
+function route(){
+  closeSheet();
+  if (location.hash === "#teacher") return ss.get("stockgame-t") === "1" ? renderTeacher() : renderTeacherGate();
+  view = "login";
+  const saved = +ls.get("stockgame-me");
+  const p = saved && PL.get(saved);
+  if (p && !p.bot && p.pin) enter(saved); else renderLogin();
+}
+addEventListener("hashchange", route);
+
+(async () => {
+  const forceDemo = (() => { try { return new URLSearchParams(location.search).has("demo"); } catch { return false; } })();
+  if (!forceDemo){
+    try { api = await Promise.race([firebaseApi(), new Promise((_, j) => setTimeout(() => j(new Error("load-timeout")), 9000))]); }
+    catch (e){ console.warn("Firebase 연결 실패", e); api = null; }
+  }
+  if (!api){
+    api = localApi(); DEMO = true;
+    NOTE = forceDemo ? "체험 모드: 이 기기에만 저장되고, 예시 학생 기록이 함께 보여요." : "서버에 연결하지 못해 체험 모드로 열었어요. 이 기기에만 저장되고 예시 학생이 함께 보여요.";
+  }
+  let gotState = false, gotPlayers = false;
+  const first = () => { if (gotState && gotPlayers && !loaded){ loaded = true; route(); } else if (loaded) refresh(); };
+  const fail = e => { console.error(e); NOTE = "기록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."; refresh(); };
+  api.onState(s => { G = { ...s, round:Math.max(0, Math.min(END, Math.floor(+s.round) || 0)) }; gotState = true; first(); }, fail);
+  api.onPlayers(list => { PL = new Map(list.map(p => [+p.no, p])); gotPlayers = true; first(); }, fail);
+  renderLogin();
+})();
+}
+</script>
+</body>
+</html>
