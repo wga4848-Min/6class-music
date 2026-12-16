@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말로 코딩 스튜디오</title>
+<meta name="claude:search" content="레고 SPIKE Prime 로봇을 한국어 문장으로 프로그래밍하는 바이브 코딩 학습앱. 학생이 로봇에게 할 말을 쓰면 SPIKE App 3 파이썬 코드와 블록 힌트가 만들어지고, 로봇이 말을 정확히 알아들었는지 추측했는지 줄마다 보여 준다. 매트 위 시뮬레이터와 가상 센서로 미션을 미리 실행해 본 뒤 코드를 복사해 SPIKE 앱에서 실행한다. 노란 띠와 흰 작업 카드, 어두운 코드 영역으로 된 교실용 코딩 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1a181d;--mute:#5b5660;--panel:#f5f3ee;--line:#ddd8cf;--y:#ffcd00;--acc:#1f5bd8;--ok:#0f7a45;--okb:#dff3e7;--gs:#875800;--gsb:#fff0bf;--bad:#c2301d;--badb:#fde2dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131216;--ink:#f1ede4;--mute:#aca6b0;--panel:#1d1b21;--line:#36333c;--y:#e9b900;--acc:#86a8ff;--ok:#55d391;--okb:#163121;--gs:#ffcb5e;--gsb:#3a2e10;--bad:#ff8f7d;--badb:#3e1c18}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131216;--ink:#f1ede4;--mute:#aca6b0;--panel:#1d1b21;--line:#36333c;--y:#e9b900;--acc:#86a8ff;--ok:#55d391;--okb:#163121;--gs:#ffcb5e;--gsb:#3a2e10;--bad:#ff8f7d;--badb:#3e1c18}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,28px)}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:#1a181d;padding:22px 0 16px}
+.top .head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(34px,5vw,50px);line-height:1.05}
+.top .lead{font-size:17px;max-width:46ch;margin-top:6px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:#1a181d;color:#ffcd00;border-radius:999px;padding:4px 14px 4px 6px;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
+.steps li::before{content:counter(s);background:#ffcd00;color:#1a181d;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.pick{margin-top:16px;display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px}
+.prow .lab{font-family:Jua,sans-serif;font-size:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.chips.scroll>*{flex:none;scroll-snap-align:start}
+.chip{background:#fffdf3;color:#1a181d;border:2px solid #1a181d;border-radius:14px;padding:6px 12px;text-align:left;line-height:1.25}
+.chip b{display:block;font-size:16px}
+.chip span{font-size:13px;font-weight:400}
+.chip[aria-pressed=true]{background:#1a181d;color:#ffcd00}
+.chip .tag{display:inline-block;font-size:12px;border:1.5px solid currentColor;border-radius:6px;padding:0 5px;margin-left:6px;font-weight:600}
+</style>
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <h1>말로 코딩 스튜디오</h1>
+      <p class="lead">로봇에게 시킬 일을 <b>우리말</b>로 쓰면 SPIKE Prime 파이썬 코드가 만들어져요. 로봇이 정확히 알아듣도록 말을 다듬는 게 바이브 코딩이에요.</p>
+    </div>
+    <ol class="steps"><li>로봇 고르기</li><li>말로 쓰기</li><li>미리 실행</li><li>SPIKE 앱에서 실행</li></ol>
+  </div>
+  <div class="wrap pick">
+    <div class="prow"><span class="lab">로봇</span><div id="robots" class="chips scroll"></div></div>
+    <div class="prow"><span class="lab">미션</span><div id="missions" class="chips scroll"></div></div>
+  </div>
+</header>
+
+<style>
+.work{display:grid;gap:18px;padding-block:20px}
+@media(min-width:980px){.work{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start}}
+.card{background:var(--panel);border-radius:20px;padding:clamp(14px,2vw,22px)}
+.mcard{display:grid;gap:6px;margin-bottom:14px}
+.mcard .lv{font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;justify-self:start}
+.mcard h2{font-size:30px}
+.mcard .hint{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mcard .hint button{min-height:36px;padding:2px 12px;font-size:15px}
+.hw{background:var(--gsb);color:var(--gs);border-radius:8px;padding:2px 10px;font-weight:600;font-size:15px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 6px}
+.lbl label{font-family:Jua,sans-serif;font-size:22px}
+textarea{width:100%;font:20px/1.6 "IBM Plex Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical}
+#said{min-height:210px}
+.sample{font-size:14px;color:var(--mute);margin-top:6px}
+.meter{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:14px 0 6px}
+.meter i{display:block}
+.sumt{font-weight:600}
+.und{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.und li{display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:8px;align-items:start;background:var(--bg);border-radius:12px;padding:8px 10px;border:2px solid transparent;cursor:pointer}
+.und li.now{border-color:var(--acc)}
+.und .ln{font-weight:700;color:var(--mute);text-align:right}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ok .pill{background:var(--okb);color:var(--ok)}.guess .pill{background:var(--gsb);color:var(--gs)}.bad .pill{background:var(--badb);color:var(--bad)}
+.note{font-size:15px;margin-top:2px}.note.guess{color:var(--gs)}.note.bad{color:var(--bad)}.note.tip{color:var(--mute)}
+.words{margin-top:14px}
+.words summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.wcat{margin:6px 0 10px}
+.wcat b{font-size:14px;color:var(--mute)}
+.wcat .chips{margin-top:4px}
+.wcat button{font-weight:400;font-size:15px;min-height:40px;border-width:1.5px;border-color:var(--line);background:var(--bg)}
+</style>
+<main class="wrap work">
+  <section class="card" aria-label="말로 쓰기">
+    <div class="mcard" id="mcard"></div>
+    <div class="lbl"><label for="said">로봇에게 할 말</label><span class="small">한 줄에 한 가지씩 써도 좋아요</span></div>
+    <textarea id="said" spellcheck="false" placeholder="예) 앞으로 30cm 가&#10;오른쪽으로 90도 돌아"></textarea>
+    <p class="sample" id="sampleNote" hidden>예시로 넣어 둔 말이에요. 노란 줄을 고치거나, 지우고 직접 써 보세요.</p>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <p class="sumt" id="sum"></p>
+    <ol class="und" id="und"></ol>
+    <details class="words"><summary>말 조각 꺼내기 (막힐 때 열어 보기)</summary><div id="words"></div></details>
+  </section>
+
+<style>
+.simhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.simhead h2{font-size:26px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+#cv{display:block;width:100%;aspect-ratio:3/2;border-radius:14px;border:2px solid var(--line);background:#fbfaf6;touch-action:manipulation}
+.status{min-height:28px;margin:8px 0;font-weight:600}
+.status.warn{color:var(--bad)}
+.hubrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.hub{background:#f2f1ec;border:3px solid #1a181d;border-radius:18px;padding:10px;display:grid;justify-items:center;gap:8px;width:142px;color:#1a181d}
+.mx{display:grid;grid-template-columns:repeat(5,18px);gap:4px;background:#232127;padding:7px;border-radius:8px;position:relative}
+.mx i{width:18px;height:18px;border-radius:4px;background:#3a3740}
+.mx i.on{background:#fff3c4;box-shadow:0 0 8px #ffe17a}
+.mx .chr{position:absolute;inset:0;display:grid;place-items:center;color:#fff3c4;font:700 54px/1 "JetBrains Mono",monospace;text-shadow:0 0 10px #ffe17a}
+.hubbtm{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.ring{width:26px;height:26px;border-radius:50%;border:3px solid #1a181d;background:#d8d6cf}
+.spk{opacity:.35}.spk.on{opacity:1;color:var(--acc)}
+.sensors{display:grid;gap:8px}
+.sens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px}
+.sens b{font-size:15px}
+.sens .val{margin-left:auto;font-weight:700}
+.sw{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink);display:inline-block;vertical-align:-3px}
+.press{min-height:40px;padding:2px 12px;font-size:15px;user-select:none;-webkit-user-select:none}
+.press.dn{background:var(--ink);color:var(--bg)}
+.press.hl{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px var(--acc)}}
+.result{margin-top:14px;background:var(--bg);border-radius:14px;padding:12px 14px}
+.result h3{font-size:22px;margin-bottom:6px}
+.result.win{background:var(--y);color:#1a181d}
+.result ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.result li{display:flex;gap:8px;align-items:baseline}
+.mk{font-size:13px;font-weight:700;border-radius:6px;padding:0 7px;flex:none}
+.mk.p{background:var(--okb);color:var(--ok)}.mk.f{background:var(--line);color:var(--mute)}
+.result.win .mk.p{background:#1a181d;color:#ffcd00}
+@media(max-width:520px){.hubrow{grid-template-columns:1fr}.hub{justify-self:center}}
+</style>
+  <section class="card" aria-label="미리 실행">
+    <div class="simhead">
+      <h2>미리 실행</h2>
+      <div class="ctl">
+        <button id="run" class="pri">▶ 미리 실행</button>
+        <button id="halt" disabled>■ 멈춤</button>
+        <button id="spd" aria-pressed="false">2배속</button>
+        <button id="snd" aria-pressed="true">소리 켜짐</button>
+      </div>
+    </div>
+    <canvas id="cv" aria-label="매트 위 로봇 시뮬레이터"></canvas>
+    <p class="status" id="status" role="status"></p>
+    <div class="hubrow">
+      <div class="hub" aria-label="허브 화면">
+        <div class="mx" id="mx"></div>
+        <div class="hubbtm"><span class="ring" id="ring" title="가운데 버튼 불빛"></span><span class="spk" id="spk">소리</span></div>
+      </div>
+      <div class="sensors" id="sensors"></div>
+    </div>
+    <div class="result" id="result"></div>
+  </section>
+</main>
+
+<style>
+.codeband{background:#18161c;color:#eee8da;padding:28px 0}
+.codegrid{display:grid;gap:24px}
+@media(min-width:980px){.codegrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.codeband h2{font-size:28px;color:#ffcd00}
+.codeband h3{font-size:22px;color:#ffcd00;margin:18px 0 8px}
+.codehead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.codehead label{font-size:15px;display:flex;align-items:center;gap:6px;min-height:44px}
+.codehead input{width:20px;height:20px}
+.codeband button{background:#ffcd00;color:#1a181d;border-color:#ffcd00}
+#code{margin:0;background:#0f0e12;border-radius:14px;padding:14px 14px 14px 0;font:15px/1.65 "JetBrains Mono",ui-monospace,monospace;counter-reset:ln;max-height:560px;overflow:auto}
+#code .l{display:block;padding-left:52px;position:relative;white-space:pre}
+#code .l::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:38px;text-align:right;color:#6d6874}
+.kw{color:#ffcd00}.st{color:#8fe3a1}.nu{color:#8fc1ff}.cm{color:#9b958a}
+.howto ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.howto .pc{background:#26232b;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.howto .pc b{color:#ffcd00}
+.blocks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.blocks li{display:flex;gap:8px;align-items:baseline}
+.bc{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;color:#1a181d;flex:none}
+.codeband .small{color:#a9a39b}
+</style>
+<section class="codeband" aria-label="파이썬 코드">
+  <div class="wrap codegrid">
+    <div>
+      <div class="codehead">
+        <h2>파이썬 코드</h2>
+        <label><input type="checkbox" id="cmt" checked> 한국어 설명 넣기</label>
+        <button id="copy">코드 복사</button>
+      </div>
+      <pre id="code" aria-label="SPIKE App 3 파이썬 코드"></pre>
+    </div>
+    <div class="howto">
+      <h2>SPIKE 앱에서 실행하기</h2>
+      <ol style="margin-top:12px">
+        <li>SPIKE 앱을 열고 <b>새 프로젝트</b>에서 <b>Python</b>을 골라요.</li>
+        <li>편집기에 처음 들어 있는 예시 코드를 모두 지워요.</li>
+        <li>왼쪽 <b>코드 복사</b>를 누르고 SPIKE 앱 편집기에 붙여 넣어요.</li>
+        <li>허브를 연결하고, 로봇을 바닥에 내려놓은 뒤 실행(▶)해요.</li>
+        <li>생각과 다르게 움직이면 코드를 고치지 말고 <b>말</b>을 고쳐 다시 복사해요.</li>
+      </ol>
+      <div class="pc" id="portcheck"></div>
+      <h3>블록으로 만들면</h3>
+      <ol class="blocks" id="blocks"></ol>
+      <p class="small" style="margin-top:8px">단어 블록의 이름은 앱 언어와 버전에 따라 조금 다를 수 있어요. 블록으로 똑같이 만들어 보고 결과를 비교해 봐요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.rset{padding-block:30px}
+.rset h2,.hist h2{font-size:30px}
+.rwhere{margin:6px 0 16px;color:var(--mute)}
+.rgrid{display:grid;gap:20px}
+@media(min-width:900px){.rgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hubdia{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:10px;align-items:center}
+.hubdia .side{display:grid;gap:10px}
+.port{border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel);display:flex;gap:8px;align-items:center;min-height:48px}
+.port b{font:700 20px/1 "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+.port.dup{border-color:var(--bad);color:var(--bad)}
+.port.empty span{color:var(--mute)}
+.hb{background:#f2f1ec;border:3px solid #1a181d;border-radius:18px;aspect-ratio:3/4;display:grid;place-items:center}
+.hb i{width:56px;height:56px;border-radius:8px;background:#232127;display:block}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px 12px;align-items:center}
+select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:4px 8px;width:100%}
+.cal{margin-top:18px;display:grid;gap:10px}
+.cal .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cal input{width:110px}
+.warnline{color:var(--bad);font-weight:600}
+.hist{padding-bottom:30px}
+@media(max-width:600px){.hubdia{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.port{font-size:14px;padding:6px}.hb i{width:34px;height:34px}}
+.hl2{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.hl2 li{background:var(--panel);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.hl2 pre{margin:4px 0 0;font:14px/1.5 "IBM Plex Sans KR",sans-serif;white-space:pre-wrap;color:var(--mute)}
+.big{font-family:Jua,sans-serif;font-size:44px;line-height:1;color:var(--acc)}
+</style>
+<section class="wrap rset" aria-label="로봇 설정">
+  <h2>로봇 설정</h2>
+  <p class="rwhere" id="rwhere"></p>
+  <div class="rgrid">
+    <div>
+      <div class="hubdia" id="hubdia"></div>
+      <p class="small" style="margin-top:8px">허브를 화면이 위로 오게 놓았을 때 왼쪽이 A·C·E, 오른쪽이 B·D·F 포트예요.</p>
+    </div>
+    <div>
+      <div class="pform" id="pform"></div>
+      <p class="warnline" id="dupw" hidden></p>
+      <div class="cal" id="cal"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap hist" aria-label="고친 기록">
+  <h2>고친 기록</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-top:8px"><span class="big" id="fixn">0</span><span id="histsum">번 고쳤어요. 미리 실행할 때마다 말이 바뀌었으면 기록돼요.</span></div>
+  <ol class="hl2" id="hist"></ol>
+</section>
+
+<style>
+.teach{background:var(--panel);padding:30px 0 40px}
+.teach h2{font-size:30px;margin-bottom:6px}
+.teach details{background:var(--bg);border-radius:14px;padding:4px 16px;margin-top:12px}
+.teach summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;font-size:18px}
+.teach .in{padding:4px 0 16px;display:grid;gap:10px}
+.teach textarea{font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;min-height:220px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.chk li{border-radius:10px;padding:8px 12px;font-weight:600}
+.chk .err{background:var(--badb);color:var(--bad)}.chk .warn{background:var(--gsb);color:var(--gs)}.chk .ok{background:var(--okb);color:var(--ok)}
+.flow{margin:0;padding-left:22px;display:grid;gap:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 34px;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<section class="teach" aria-label="선생님 도구">
+  <div class="wrap">
+    <h2>선생님 도구</h2>
+    <p class="small">학생들은 위 화면만 쓰면 돼요. 생성형 AI는 연령 제한이 있으니 아래 요청문은 선생님 계정에서 써 주세요.</p>
+    <details>
+      <summary>AI에게 보낼 요청문 만들기</summary>
+      <div class="in">
+        <p>말로 코딩 번역기가 모르는 말(모름)이 있을 때, 학생의 말을 그대로 넣은 요청문이에요. 지금 로봇의 포트·보정값과 SPIKE App 3 규칙이 들어 있어요.</p>
+        <textarea id="aip" readonly></textarea>
+        <div class="btnrow"><button id="copyai" class="pri">요청문 복사</button><span class="small">AI가 준 코드는 아래 검사기에 넣어 확인해요.</span></div>
+      </div>
+    </details>
+    <details>
+      <summary>AI가 만든 코드 검사하기</summary>
+      <div class="in">
+        <p>AI는 예전 SPIKE 2 문법이나 await 빠진 코드를 자주 만들어요. 붙여 넣고 검사해요.</p>
+        <textarea id="chkin" placeholder="여기에 코드를 붙여 넣어요"></textarea>
+        <div class="btnrow"><button id="chk" class="pri">검사하기</button><button id="chkcur">지금 만든 코드 넣기</button></div>
+        <ul class="chk" id="chkout"></ul>
+      </div>
+    </details>
+    <details>
+      <summary>수업 흐름 예시 (3차시)</summary>
+      <div class="in">
+        <ol class="flow">
+          <li><b>1차시 허브만</b> ‘허브야, 인사해’로 말→코드→SPIKE 앱 붙여 넣기 흐름 익히기. 추측함(노랑)이 왜 생기는지 이야기 나누기.</li>
+          <li><b>2차시 드라이빙 베이스</b> 조립 후 정사각형·빨간 선 미션. 시뮬레이터와 실제 로봇이 어떻게 다른지 재고, 로봇 설정에서 보정하기.</li>
+          <li><b>3차시 도전</b> 주차하기·장애물 피하기. 모둠마다 고친 기록을 보며 ‘처음 말’과 ‘마지막 말’을 비교 발표하기.</li>
+        </ol>
+        <p class="small">고친 기록과 입력한 말은 이 기기의 브라우저에만 저장돼요.</p>
+      </div>
+    </details>
+    <details>
+      <summary>이 기기의 기록 지우기</summary>
+      <div class="in btnrow"><button id="reset">모든 미션의 말과 기록 지우기</button><button id="reset2" hidden class="pri">정말 지울게요</button></div>
+    </details>
+  </div>
+</section>
+<footer><div class="wrap">시뮬레이터는 연습용이에요. 실제 로봇은 바닥, 배터리, 조립 상태에 따라 조금 다르게 움직이니 꼭 SPIKE 앱에서 확인해요. 허브 화면 미리보기 모양도 실제와 조금 다를 수 있어요.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* 말로 코딩 엔진: 한국어 문장 → SPIKE App 3 파이썬 */
+(function (G) {
+  const NUMRE = '(\\d+(?:\\.\\d+)?|반|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)';
+  const KNUM = { 반: 0.5, 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+  const num = s => (s == null ? null : /^\d/.test(s) ? parseFloat(s) : (KNUM[s] ?? null));
+
+  const COLORS = [
+    { k: 'RED', re: /빨간|빨강|붉은/, name: '빨간색', hex: '#e5322d' },
+    { k: 'ORANGE', re: /주황/, name: '주황색', hex: '#f28c00' },
+    { k: 'YELLOW', re: /노란|노랑/, name: '노란색', hex: '#ffcf00' },
+    { k: 'GREEN', re: /초록|녹색|연두/, name: '초록색', hex: '#1a9b54' },
+    { k: 'AZURE', re: /하늘/, name: '하늘색', hex: '#3db8f0' },
+    { k: 'BLUE', re: /파란|파랑/, name: '파란색', hex: '#1f5bd8' },
+    { k: 'PURPLE', re: /보라/, name: '보라색', hex: '#7b3fe4' },
+    { k: 'MAGENTA', re: /분홍|핑크|자홍/, name: '분홍색', hex: '#e0168a' },
+    { k: 'WHITE', re: /흰|하얀|하양/, name: '흰색', hex: '#ffffff' },
+    { k: 'BLACK', re: /검은|검정|까만/, name: '검은색', hex: '#151515' }
+  ];
+  const colorBy = k => COLORS.find(c => c.k === k);
+
+  // 5x5 미리보기 모양(실제 허브와 조금 다를 수 있음)
+  const IMAGES = [
+    { k: 'HEART_SMALL', re: /작은\s*하트/, name: '작은 하트', p: '.....|.#.#.|.###.|..#..|.....' },
+    { k: 'HEART', re: /하트|사랑/, name: '하트', p: '.#.#.|#####|#####|.###.|..#..' },
+    { k: 'HAPPY', re: /웃는|웃어|웃음|웃자|웃게|웃고|행복|스마일|기쁜|기뻐/, name: '웃는 얼굴', face: 1, p: '.....|.#.#.|.....|#...#|.###.' },
+    { k: 'SMILE', re: /미소/, name: '미소', face: 1, p: '.....|.....|.....|#...#|.###.' },
+    { k: 'SAD', re: /슬픈|슬퍼|슬픔|우는|울어|울상|눈물/, name: '슬픈 얼굴', face: 1, p: '.....|.#.#.|.....|.###.|#...#' },
+    { k: 'ANGRY', re: /화난|화나|화내|화가|화남|성난/, name: '화난 얼굴', face: 1, p: '#...#|.#.#.|.....|#####|#.#.#' },
+    { k: 'SURPRISED', re: /놀란|놀라|놀람|깜짝/, name: '놀란 얼굴', face: 1, p: '.#.#.|.....|..#..|.#.#.|..#..' },
+    { k: 'ASLEEP', re: /졸린|졸려|자는\s*얼굴|잠자|잠든|쿨쿨/, name: '잠자는 얼굴', face: 1, p: '.....|##.##|.....|.###.|.....' },
+    { k: 'CONFUSED', re: /헷갈|혼란|어리둥절/, name: '헷갈리는 얼굴', face: 1, p: '.....|.#.#.|.....|.#.#.|#.#.#' },
+    { k: 'SILLY', re: /메롱|장난/, name: '메롱 얼굴', face: 1, p: '#...#|.....|#####|...##|...##' },
+    { k: 'FABULOUS', re: /멋진|멋져|선글라스/, name: '멋진 얼굴', face: 1, p: '#####|##.##|.....|.#.#.|.###.' },
+    { k: 'MEH', re: /무표정|그저\s*그런|심심/, name: '무표정', face: 1, p: '.#.#.|.....|...#.|..#..|.#...' },
+    { k: 'CHESSBOARD', re: /체스판|체크무늬/, name: '체스판', p: '.#.#.|#.#.#|.#.#.|#.#.#|.#.#.' },
+    { k: 'YES', re: /체크|정답|오케이|동그라미|맞았/, name: '체크 표시', p: '.....|....#|...#.|#.#..|.#...' },
+    { k: 'NO', re: /엑스|X\s*표|가위표|틀렸|땡/, name: 'X 표시', p: '#...#|.#.#.|..#..|.#.#.|#...#' },
+    { k: 'ARROW_N', re: /위(쪽)?\s*화살표/, name: '위쪽 화살표', p: '..#..|.###.|#.#.#|..#..|..#..' },
+    { k: 'ARROW_E', re: /오른쪽\s*화살표/, name: '오른쪽 화살표', p: '..#..|...#.|#####|...#.|..#..' },
+    { k: 'ARROW_S', re: /아래(쪽)?\s*화살표/, name: '아래쪽 화살표', p: '..#..|..#..|#.#.#|.###.|..#..' },
+    { k: 'ARROW_W', re: /왼쪽\s*화살표/, name: '왼쪽 화살표', p: '..#..|.#...|#####|.#...|..#..' },
+    { k: 'DUCK', re: /오리/, name: '오리', p: '.##..|###..|.####|.###.|.....' },
+    { k: 'HOUSE', re: /집(?!게)/, name: '집', p: '..#..|.###.|#####|.###.|.#.#.' },
+    { k: 'TORTOISE', re: /거북/, name: '거북이', p: '.....|.###.|#####|.#.#.|.....' },
+    { k: 'BUTTERFLY', re: /나비/, name: '나비', p: '##.##|#####|..#..|#####|##.##' },
+    { k: 'GHOST', re: /유령|귀신|고스트/, name: '유령', p: '#####|#.#.#|#####|#####|#.#.#' },
+    { k: 'GIRAFFE', re: /기린/, name: '기린', p: '##...|.#...|.#...|.###.|.#.#.' },
+    { k: 'SKULL', re: /해골/, name: '해골', p: '.###.|#.#.#|#####|.###.|.###.' },
+    { k: 'UMBRELLA', re: /우산/, name: '우산', p: '.###.|#####|..#..|#.#..|.##..' },
+    { k: 'SNAKE', re: /뱀/, name: '뱀', p: '##...|##.##|.#.#.|.###.|.....' },
+    { k: 'RABBIT', re: /토끼/, name: '토끼', p: '#.#..|#.#..|####.|##.#.|####.' },
+    { k: 'COW', re: /젖소|소\s*(그림|모양|얼굴)/, name: '소', p: '#...#|#...#|#####|.###.|..#..' },
+    { k: 'MUSIC_QUAVER', re: /음표/, name: '음표', p: '..#..|..##.|..#.#|###..|###..' },
+    { k: 'DIAMOND', re: /다이아/, name: '다이아몬드', p: '..#..|.#.#.|#...#|.#.#.|..#..' },
+    { k: 'SQUARE', re: /네모|사각형/, name: '네모', p: '#####|#...#|#...#|#...#|#####' },
+    { k: 'TRIANGLE', re: /세모|삼각형/, name: '세모', p: '.....|..#..|.#.#.|#####|.....' },
+    { k: 'SWORD', re: /칼/, name: '칼', p: '..#..|..#..|..#..|.###.|..#..' },
+    { k: 'TARGET', re: /과녁|표적/, name: '과녁', p: '..#..|.###.|##.##|.###.|..#..' },
+    { k: 'PACMAN', re: /팩맨/, name: '팩맨', p: '.####|##.#.|###..|####.|.####' },
+    { k: 'XMAS', re: /크리스마스|트리/, name: '크리스마스 트리', p: '..#..|.###.|..#..|.###.|#####' },
+    { k: 'TSHIRT', re: /티셔츠/, name: '티셔츠', p: '##.##|#####|.###.|.###.|.###.' },
+    { k: 'STICKFIGURE', re: /졸라맨|사람\s*(그림|모양)/, name: '사람', p: '..#..|#####|..#..|.#.#.|#...#' },
+    { k: 'CLOCK12', re: /시계/, name: '시계', p: '..#..|..#..|..#..|.....|.....' }
+  ];
+  const imageBy = k => IMAGES.find(i => i.k === k);
+
+  const NOTES = { 도: 262, 레: 294, 미: 330, 파: 349, 솔: 392, 라: 440, 시: 494 };
+
+  const PORTS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* ---------- 공통 도우미 ---------- */
+  function norm(s) {
+    return String(s || '')
+      .replace(/[ 　]/g, ' ')
+      .replace(/센치미터|센티미터|센치|센티/g, 'cm')
+      .replace(/㎝/g, 'cm')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/[.!?~。…]+$/g, '')
+      .trim();
+  }
+  function speedOf(s, kind) {
+    const base = kind === 'turn' ? { n: 250, f: 500, ff: 700, s: 150 } : kind === 'motor' ? { n: 500, f: 800, ff: 1000, s: 250 } : { n: 400, f: 700, ff: 900, s: 200 };
+    let m = s.match(/속도\s*(\d+)\s*%?/);
+    if (m) return { v: Math.max(50, Math.min(1000, parseInt(m[1], 10) * 10)), word: `속도 ${m[1]}%` };
+    if (/(아주|매우|엄청|최대|가장|완전)\s*(빠르|빨리|빠른)/.test(s)) return { v: base.ff, word: '아주 빠르게' };
+    if (/(빠르|빨리|빠른|신나게|힘차게)/.test(s)) return { v: base.f, word: '빠르게' };
+    if (/(천천히|느리|느린|살살|조심)/.test(s)) return { v: base.s, word: '천천히' };
+    return { v: base.n, word: '' };
+  }
+  const ROUND = x => Math.round(x);
+
+  /* ---------- 조건 ---------- */
+  function parseCondition(c0) {
+    let c = String(c0 || '').replace(/^\s*만약(?:에)?\s*/, '').trim();
+    if (!c) return null;
+    if (/버튼/.test(c) && !/센서/.test(c)) {
+      const side = /오른/.test(c) ? 'RIGHT' : /왼/.test(c) ? 'LEFT' : null;
+      return { type: 'button', side: side || 'LEFT', guessed: !side, note: side ? '' : '어느 버튼인지 말하지 않아서 왼쪽 버튼으로 정했어요' };
+    }
+    if (/(힘|터치|압력|포스|누름)\s*센서|센서(?:를|가|에)?\s*(?:꾹\s*)?(?:누르|눌|만지|터치)/.test(c)) return { type: 'force' };
+    const col = COLORS.find(x => x.re.test(c));
+    const distRe = /(벽|물체|장애물|물건|상자|박스|뭔가|무언가|무엇|손|친구|사람|거리|가까|다가|멀어|멀면|멀리|부딪|닿|막히|막혀|cm)/;
+    if (col && !/(가까|다가|멀|거리|부딪|cm)/.test(c)) return { type: 'color', c: col.k };
+    if (distRe.test(c)) {
+      const m = c.match(/(\d+(?:\.\d+)?)\s*cm/);
+      let cm = m ? parseFloat(m[1]) : null;
+      const far = /(멀어|멀면|멀리|멀|없으|없어|없을|비어|사라)/.test(c) && !/가까/.test(c);
+      let guessed = false, note = '';
+      if (cm == null && /(부딪|닿|막히|막혀)/.test(c)) { cm = 5; guessed = true; note = '거리 센서는 닿기 전에 알아채야 해서 5cm로 정했어요'; }
+      if (cm == null) { cm = far ? 20 : 10; guessed = true; note = `몇 cm인지 말하지 않아서 ${cm}cm로 정했어요`; }
+      return { type: 'dist', op: far ? '>' : '<', cm, guessed, note };
+    }
+    if (/(검은|까만)\s*선|선을\s*(만나|밟)/.test(c)) return { type: 'color', c: 'BLACK' };
+    return null;
+  }
+  function condPortProblem(cond, R) {
+    if (cond.type === 'color' && !R.colorPort) return '이 로봇에는 색 센서가 없어요. 로봇 설정에서 색 센서 포트를 골라 주세요';
+    if (cond.type === 'dist' && !R.distPort) return '이 로봇에는 거리 센서가 없어요. 로봇 설정에서 거리 센서 포트를 골라 주세요';
+    if (cond.type === 'force' && !R.forcePort) return '이 로봇에는 힘 센서가 없어요. 로봇 설정에서 힘 센서 포트를 골라 주세요';
+    return '';
+  }
+  function condText(cond, R, until) {
+    const u = !!until;
+    if (cond.type === 'color') return `색 센서(${R.colorPort || '?'})가 ${colorBy(cond.c).name}을 볼 때${u ? '까지' : ''}`;
+    if (cond.type === 'dist') return cond.op === '<' ? `거리 센서(${R.distPort || '?'}) 앞 ${cond.cm}cm 안에 물체가 ${u ? '들어올 때까지' : '있을 때'}` : `거리 센서(${R.distPort || '?'}) 앞 ${cond.cm}cm 안이 ${u ? '빌 때까지' : '비어 있을 때'}`;
+    if (cond.type === 'force') return `힘 센서(${R.forcePort || '?'})가 ${u ? '눌릴 때까지' : '눌렸을 때'}`;
+    if (cond.type === 'button') return `허브의 ${cond.side === 'LEFT' ? '왼쪽' : '오른쪽'} 버튼이 ${u ? '눌릴 때까지' : '눌렸을 때'}`;
+    return '';
+  }
+  function condPy(cond, R) {
+    if (cond.type === 'color') return `color_sensor.color(port.${R.colorPort}) == color.${cond.c}`;
+    if (cond.type === 'dist') {
+      const mm = ROUND(cond.cm * 10), d = `distance_sensor.distance(port.${R.distPort})`;
+      return cond.op === '<' ? `0 <= ${d} < ${mm}` : `${d} > ${mm} or ${d} == -1`;
+    }
+    if (cond.type === 'force') return `force_sensor.pressed(port.${R.forcePort})`;
+    if (cond.type === 'button') return `button.pressed(button.${cond.side}) > 0`;
+    return 'False';
+  }
+
+  /* ---------- 한 조각(절) 해석 ---------- */
+  // 결과: {nodes, notes:[{k,msg}], desc:[]}
+  function clauseResult() { return { nodes: [], notes: [], desc: [] }; }
+  function guess(r, msg) { r.notes.push({ k: 'guess', msg }); }
+  function bad(r, msg) { r.notes.push({ k: 'bad', msg }); }
+  function tip(r, msg) { r.notes.push({ k: 'tip', msg }); }
+
+  function needDrive(r, R) {
+    if (!R.L || !R.R) { bad(r, '바퀴 모터가 없는 로봇이에요. 로봇을 드라이빙 베이스로 바꾸거나 바퀴 모터 포트를 골라 주세요'); return false; }
+    return true;
+  }
+  function cmToDeg(cm, R) { return ROUND((cm / R.wheelCm) * 360); }
+  function turnToDeg(d, R) { return ROUND(d * R.turnFactor); }
+
+  function parseClause(s0, ctx) {
+    const R = ctx.robot;
+    const r = clauseResult();
+    let s = norm(s0).replace(/^(그리고|그다음|그\s*다음|다음|그런\s*다음|마지막으로|먼저|처음에|처음엔)\s*(에|에는)?\s*/, '').trim();
+    if (!s) return r;
+
+    // 0) "~할 때까지" : 조건 + 행동
+    let um = null;
+    const wi = s.lastIndexOf('때까지');
+    if (wi >= 0) um = [null, s.slice(0, wi), s.slice(wi + 3).replace(/^\s*(는|만)\s*/, '')];
+    else { const ki = s.indexOf('까지'); if (ki >= 0) um = [null, s.slice(0, ki), s.slice(ki + 2).replace(/^\s*(는|만)\s*/, ''), 1]; }
+    if (um) {
+      let cond = parseCondition(um[1]);
+      if (cond && um[3] && cond.type === 'dist' && !/(벽|물체|장애물|물건|상자|박스|손)/.test(um[1])) cond = null;
+      if (cond) {
+        const prob = condPortProblem(cond, R);
+        if (prob) { bad(r, prob); return r; }
+        if (cond.guessed) guess(r, cond.note);
+        const act = um[2].trim();
+        const until = { t: 'until', cond };
+        const ct = condText(cond, R);
+        const cu = condText(cond, R, 1);
+        if (!act || /(기다|대기|가만|멈춰\s*있|멈춘\s*채|쉬)/.test(act)) {
+          r.nodes.push(until); r.desc.push(`${cu} 기다리기`); return r;
+        }
+        const sub = parseClause(act, ctx);
+        const first = sub.nodes[0];
+        if (first && (first.t === 'move' || first.t === 'go')) {
+          const dir = first.dir;
+          const v = speedOf(act, 'move').v;
+          if (!needDrive(r, R)) return r;
+          r.nodes.push({ t: 'go', dir, v }, until, { t: 'stop' });
+          r.desc.push(`${dir > 0 ? '앞으로' : '뒤로'} 가다가 ${ct} 멈추기`);
+          return r;
+        }
+        if (first && (first.t === 'turn' || first.t === 'spin')) {
+          const side = first.side;
+          const v = speedOf(act, 'turn').v;
+          if (!needDrive(r, R)) return r;
+          r.nodes.push({ t: 'spin', side, v }, until, { t: 'stop' });
+          r.desc.push(`${side === 'R' ? '오른쪽' : '왼쪽'}으로 돌다가 ${ct} 멈추기`);
+          return r;
+        }
+        if (sub.nodes.length) {
+          r.nodes.push(until, ...sub.nodes);
+          r.desc.push(`${cu} 기다렸다가 → ${sub.desc.join(', ')}`);
+          r.notes.push(...sub.notes);
+          return r;
+        }
+        bad(r, `‘까지’ 뒤에 무엇을 할지 알려 주세요 (예: 앞으로 가, 기다려)`);
+        return r;
+      }
+    }
+
+    // 1) 조각 안의 "N번" 반복 (예: 삐 소리를 3번 내)
+    const rm = s.match(new RegExp(NUMRE + '\\s*번(?!째)(?:씩)?\\s*(?:반복|되풀이)?(?:해서|하여)?'));
+    if (rm && !/포트/.test(s)) {
+      const n = num(rm[1]);
+      if (n && n >= 2 && Number.isInteger(n)) {
+        const rest = (s.slice(0, rm.index) + ' ' + s.slice(rm.index + rm[0].length)).trim();
+        const sub = parseClause(rest, ctx);
+        if (sub.nodes.length) {
+          let body = sub.nodes;
+          if (body.length === 1 && body[0].t === 'beep') body = [body[0], { t: 'wait', ms: 150 }];
+          r.nodes.push({ t: 'rep', n, body });
+          r.desc.push(`${sub.desc.join(', ')} → ${n}번 반복`);
+          r.notes.push(...sub.notes);
+          return r;
+        }
+      }
+    }
+
+    const timeM = s.match(new RegExp(NUMRE + '\\s*초'));
+    const secs = timeM ? num(timeM[1]) : null;
+    const msM = s.match(/(\d+)\s*(?:밀리초|ms)/i);
+
+    // 2) 모터 하나 (A 모터, 팔 모터)
+    const mm = s.match(/(?:^|[^A-Za-z])([A-Fa-f])\s*(?:번\s*)?(?:포트\s*)?(?:의\s*)?모터/) || s.match(/(팔|집게|꼬리|머리|손|날개|부리|추가)\s*모터/);
+    if (mm) {
+      let p = mm[1].length === 1 && /[A-Fa-f]/.test(mm[1]) ? mm[1].toUpperCase() : R.extraPort;
+      if (!p) { bad(r, '추가 모터 포트가 정해지지 않았어요. 로봇 설정에서 ‘추가 모터’ 포트를 골라 주세요'); return r; }
+      let deg = null; const dm = s.match(/(\d+(?:\.\d+)?)\s*도/); const bm = s.match(new RegExp(NUMRE + '\\s*바퀴'));
+      if (dm) deg = parseFloat(dm[1]); else if (bm) deg = num(bm[1]) * 360;
+      const rev = /(거꾸로|반대|반시계|뒤로|역방향|왼쪽으로)/.test(s);
+      const sp = speedOf(s, 'motor');
+      if (deg == null) { deg = 360; guess(r, '얼마나 돌릴지 말하지 않아서 1바퀴(360도)로 정했어요'); }
+      if (p === R.L || p === R.R) tip(r, `${p} 포트는 바퀴 모터예요. 바퀴 하나만 돌게 돼요`);
+      r.nodes.push({ t: 'motor', port: p, deg: ROUND(deg) * (rev ? -1 : 1), v: sp.v });
+      r.desc.push(`${p} 모터를 ${rev ? '거꾸로 ' : ''}${ROUND(deg)}도 돌리기${sp.word ? ' (' + sp.word + ')' : ''}`);
+      return r;
+    }
+
+    // 3) 계이름 연주
+    const nm = s.match(/^([도레미파솔라시](?:\s*[,，]?\s*[도레미파솔라시])*)\s*(?:를|을|음|소리)?\s*(?:를|을)?\s*(?:연주|소리|불러|쳐|들려|내|노래|울려)/);
+    if (nm) {
+      const notes = nm[1].replace(/[\s,，]/g, '').split('');
+      const ms = /(빠르|빨리)/.test(s) ? 250 : /(천천히|느리|길게)/.test(s) ? 700 : 400;
+      notes.forEach(n => r.nodes.push({ t: 'beep', f: NOTES[n], ms, note: n }));
+      r.desc.push(`계이름 ${notes.join('')} 연주하기`);
+      return r;
+    }
+
+    const hasScreen = /(화면|매트릭스|허브\s*(에|화면))/.test(s);
+    // 4) 허브 불빛
+    if (/(불빛|불|라이트|빛|조명|버튼\s*색|가운데\s*버튼)/.test(s) && !hasScreen) {
+      const col = COLORS.find(x => x.re.test(s));
+      if (col) {
+        r.nodes.push({ t: 'light', c: col.k });
+        r.desc.push(`허브 가운데 버튼 불빛을 ${col.name}으로 바꾸기`);
+        return r;
+      }
+      if (/(꺼|끄|끈|없애)/.test(s)) {
+        r.nodes.push({ t: 'light', c: 'BLACK' }); r.desc.push('허브 가운데 버튼 불빛 끄기'); return r;
+      }
+    }
+    // 5) 화면 지우기
+    if (/(화면|매트릭스|그림|글자|얼굴)/.test(s) && /(지워|지우|꺼|끄|없애|비워|사라)/.test(s)) {
+      r.nodes.push({ t: 'clear' }); r.desc.push('허브 화면 지우기'); return r;
+    }
+    // 6) 글자 쓰기
+    const writeVerb = /(써|쓰|쓴|보여|표시|띄워|띄우|나타내|출력|흘려)/;
+    let text = null;
+    const q = s.match(/["“”'‘’「」『』]([^"“”'‘’「」『』]+)["“”'‘’「」『』]/);
+    if (q && (writeVerb.test(s) || /라고/.test(s))) text = q[1];
+    if (text == null) {
+      const lm = s.match(/(?:글자|글씨|문자|숫자|영어)?\s*([A-Za-z0-9][A-Za-z0-9 !?.,:+\-]*?)\s*(?:이?라고|을|를|이|가)?\s*(?:글자|글씨|문자)?\s*(?:를|을|로|으로)?\s*(?:허브\s*화면에|화면에)?\s*(?:써|쓰|쓴|보여|표시|띄워|띄우|나타내|출력|흘려)/);
+      if (lm && !/^\d+(\.\d+)?$/.test(lm[1].trim()) || (lm && /(숫자|글자|라고)/.test(s))) text = lm[1].trim();
+    }
+    if (text == null) {
+      const km = s.match(/([가-힣A-Za-z0-9 !?]+?)\s*이?라고\s*(?:허브\s*화면에|화면에)?\s*(?:써|쓰|보여|표시|띄워|나타내|말해)/);
+      if (km) text = km[1].replace(/^(화면에|허브에)\s*/, '').trim();
+    }
+    if (text != null && text !== '') {
+      if (/[^\x20-\x7e]/.test(text)) guess(r, '허브 화면에는 영어와 숫자만 나와요. 한글은 보이지 않아요');
+      r.nodes.push({ t: 'write', text });
+      r.desc.push(`허브 화면에 “${text}” 글자 흘려 보여 주기`);
+      return r;
+    }
+    // 7) 그림(이미지) 보여 주기
+    const img = IMAGES.find(i => i.re.test(s));
+    const moveish = /(앞으로|뒤로|달려|이동|전진|후진|회전|돌아|돌기|cm)/.test(s);
+    if (img && !moveish && (img.face || /(보여|표시|띄워|띄우|나타내|켜|그려|지어|짓|만들|해)/.test(s))) {
+      r.nodes.push({ t: 'img', k: img.k });
+      r.desc.push(`허브 화면에 ${img.name} 보여 주기`);
+      if (secs) { r.nodes.push({ t: 'wait', ms: ROUND(secs * 1000) }); r.desc.push(`${secs}초 동안 그대로 두기`); }
+      return r;
+    }
+    // 8) 소리
+    if (/(삐|비프|소리|띵|딩|알람|경적|빵빵|부저|벨)/.test(s)) {
+      const f = /(아주\s*높|제일\s*높)/.test(s) ? 1047 : /(높은|높게|높이)/.test(s) ? 880 : /(낮은|낮게)/.test(s) ? 220 : 440;
+      let ms = secs ? ROUND(secs * 1000) : /짧게/.test(s) ? 200 : /길게/.test(s) ? 1000 : 500;
+      if (/빵빵/.test(s)) { r.nodes.push({ t: 'rep', n: 2, body: [{ t: 'beep', f: 392, ms: 200 }, { t: 'wait', ms: 100 }] }); r.desc.push('빵빵 경적 소리 두 번'); return r; }
+      r.nodes.push({ t: 'beep', f, ms });
+      r.desc.push(`${f >= 880 ? '높은 ' : f <= 220 ? '낮은 ' : ''}삐 소리 ${ms / 1000}초 내기`);
+      return r;
+    }
+    // 9) 기다리기
+    if (/(기다|대기|쉬어|쉬기|쉬고|쉬자|쉬$|가만|멈춰\s*있|멈춘\s*채|잠깐|잠시)/.test(s) && !/(앞|뒤|돌|회전)/.test(s)) {
+      let ms = secs != null ? ROUND(secs * 1000) : msM ? parseInt(msM[1], 10) : null;
+      if (ms == null) { ms = 1000; guess(r, '얼마나 기다릴지 말하지 않아서 1초로 정했어요'); }
+      if (/(멈춰|멈춘|정지)/.test(s) && (R.L && R.R)) { r.nodes.push({ t: 'stop' }); }
+      r.nodes.push({ t: 'wait', ms });
+      r.desc.push(`${ms / 1000}초 기다리기`);
+      return r;
+    }
+    // 10) 멈추기
+    if (/(멈|정지|스톱|그만|브레이크|서라|서$|서요)/.test(s)) {
+      if (!needDrive(r, R)) return r;
+      r.nodes.push({ t: 'stop' }); r.desc.push('바퀴 멈추기');
+      if (secs) { r.nodes.push({ t: 'wait', ms: ROUND(secs * 1000) }); r.desc.push(`${secs}초 동안 멈춰 있기`); }
+      return r;
+    }
+    // 11) 돌기
+    const uturn = /뒤로\s*돌/.test(s);
+    const side = /(반시계|왼|좌회전)/.test(s) ? 'L' : /(오른|우회전|시계)/.test(s) ? 'R' : null;
+    const turnVerb = /(돌|회전|꺾|틀어|틀기|턴|우회전|좌회전)/.test(s);
+    const dirF = /(앞|전진|직진)/.test(s), dirB = /(뒤|후진)/.test(s) && !uturn;
+    if (uturn || turnVerb || (side && !dirF && !dirB)) {
+      if (!needDrive(r, R)) return r;
+      const sp = speedOf(s, 'turn');
+      if (/(계속|빙글빙글|뱅글뱅글|빙빙|멈추지\s*말고)/.test(s) && !/\d+\s*도/.test(s)) {
+        const sd = side || 'R';
+        if (!side) guess(r, '어느 쪽으로 돌지 말하지 않아서 오른쪽으로 정했어요');
+        r.nodes.push({ t: 'spin', side: sd, v: sp.v });
+        r.desc.push(`${sd === 'R' ? '오른쪽' : '왼쪽'}으로 계속 돌기 시작`);
+        return r;
+      }
+      if (secs && !/\d+\s*도/.test(s) && !/바퀴/.test(s) && !uturn) {
+        const sd = side || 'R';
+        if (!side) guess(r, '어느 쪽으로 돌지 말하지 않아서 오른쪽으로 정했어요');
+        r.nodes.push({ t: 'spin', side: sd, v: sp.v }, { t: 'wait', ms: ROUND(secs * 1000) }, { t: 'stop' });
+        r.desc.push(`${secs}초 동안 ${sd === 'R' ? '오른쪽' : '왼쪽'}으로 돌기`);
+        return r;
+      }
+      let deg = null;
+      const dm = s.match(/(\d+(?:\.\d+)?)\s*도/);
+      if (uturn) deg = 180;
+      else if (dm) deg = parseFloat(dm[1]);
+      else if (/반\s*바퀴/.test(s)) deg = 180;
+      else { const bm = s.match(new RegExp(NUMRE + '\\s*바퀴')); if (bm) deg = num(bm[1]) * 360; }
+      let sd = uturn ? 'R' : side;
+      if (!sd) { sd = 'R'; guess(r, '어느 쪽으로 돌지 말하지 않아서 오른쪽으로 정했어요'); }
+      if (deg == null) { deg = 90; guess(r, '몇 도 돌지 말하지 않아서 90도로 정했어요'); }
+      if (!turnVerb && !uturn) guess(r, `‘${sd === 'R' ? '오른' : '왼'}쪽으로 가’를 제자리에서 ${sd === 'R' ? '오른' : '왼'}쪽으로 돌기로 이해했어요`);
+      if (R.legs) tip(r, '호퍼처럼 다리로 걷는 로봇은 정확히 돌기 어려워요');
+      r.nodes.push({ t: 'turn', side: sd, deg, v: sp.v });
+      r.desc.push(`제자리에서 ${sd === 'R' ? '오른쪽' : '왼쪽'}으로 ${deg}도 돌기${sp.word ? ' (' + sp.word + ')' : ''}`);
+      // "오른쪽으로 20cm 가" 처럼 거리까지 있으면 이어서 이동
+      if (!turnVerb && !uturn) {
+        const cmM = s.match(/(\d+(?:\.\d+)?)\s*cm/);
+        if (cmM) { const cm = parseFloat(cmM[1]); r.nodes.push({ t: 'move', dir: 1, cm, v: speedOf(s, 'move').v }); r.desc.push(`앞으로 ${cm}cm 가기`); }
+      }
+      return r;
+    }
+    // 12) 앞뒤로 가기
+    const goVerb = /(가|달려|달리|움직|이동|출발|나아|와|전진|후진|직진|걸어|걷)/.test(s);
+    if (dirF || dirB || goVerb) {
+      const dir = dirB ? -1 : 1;
+      if (!needDrive(r, R)) return r;
+      const sp = speedOf(s, 'move');
+      const cmM = s.match(/(\d+(?:\.\d+)?)\s*cm/i);
+      const mM = !cmM && s.match(/(\d+(?:\.\d+)?)\s*(?:m(?![a-z])|미터)/i);
+      const rotM = s.match(new RegExp(NUMRE + '\\s*바퀴'));
+      const dirWord = dir > 0 ? '앞으로' : '뒤로';
+      const sw = sp.word ? ' (' + sp.word + ')' : '';
+      if (cmM || mM) {
+        const cm = cmM ? parseFloat(cmM[1]) : parseFloat(mM[1]) * 100;
+        if (R.legs) guess(r, '다리로 걷는 로봇은 cm가 정확하지 않아 대략 계산했어요. 초로 말하면 더 정확해요');
+        r.nodes.push({ t: 'move', dir, cm, v: sp.v });
+        r.desc.push(`${dirWord} ${cm}cm 가기${sw}`);
+        return r;
+      }
+      if (secs) {
+        r.nodes.push({ t: 'move', dir, ms: ROUND(secs * 1000), v: sp.v });
+        r.desc.push(`${dirWord} ${secs}초 동안 가기${sw}`);
+        return r;
+      }
+      if (rotM) {
+        const rot = num(rotM[1]);
+        r.nodes.push({ t: 'move', dir, rot, v: sp.v });
+        r.desc.push(`${dirWord} 바퀴 ${rot}바퀴만큼 가기${sw}`);
+        return r;
+      }
+      if (/(계속|쭉|끝없이|멈추지\s*말고|출발)/.test(s)) {
+        r.nodes.push({ t: 'go', dir, v: sp.v });
+        r.desc.push(`${dirWord} 계속 가기 시작${sw}`);
+        return r;
+      }
+      r.nodes.push({ t: 'move', dir, cm: 20, v: sp.v });
+      guess(r, '얼마나 갈지 말하지 않아서 20cm로 정했어요. 거리(cm)나 시간(초)을 넣어 보세요');
+      r.desc.push(`${dirWord} 20cm 가기${sw}`);
+      return r;
+    }
+    // 13) 모르는 말
+    if (img) bad(r, `‘${img.name}’을 어떻게 할지 모르겠어요. ‘${img.name} 보여 줘’처럼 말해 보세요`);
+    else bad(r, '로봇이 알아듣지 못했어요. 움직임(앞으로 20cm), 방향(오른쪽으로 90도), 소리, 화면, 기다리기처럼 말해 보세요');
+    return r;
+  }
+
+  /* ---------- 문장(줄) 나누기 ---------- */
+  function splitClauses(s) {
+    return s
+      .replace(/\s*(?:,|，|그리고 나서|그러고 나서|그리고|그런\s*다음(?:에)?|그\s*다음(?:에)?|다음에|한\s*뒤(?:에)?|한\s*후(?:에)?|→|->|;)\s*/g, '|')
+      .replace(/(가|돌|내|주|켜|끄|써|쓰|하|리|추|춰|와|오|려|봐|르|워|어|아|줘)고\s+/g, '$1|')
+      .replace(/(가|와|돌아|내려|올라|멈춰)서\s+/g, '$1|')
+      .split('|')
+      .map(x => x.trim())
+      .filter(Boolean);
+  }
+
+  function findIf(s) {
+    const re = /(?:이라면|라면|이면|하면|으면|면|때는|때에|때)(?=\s|,|，|:|：|$)/g;
+    let m;
+    while ((m = re.exec(s))) {
+      const condStr = s.slice(0, m.index);
+      if (/아니$|않으$|그렇지\s*않으$|그러$/.test(condStr.trim())) continue;
+      const cond = parseCondition(condStr);
+      if (!cond) continue;
+      let rest = s.slice(m.index + m[0].length).replace(/^[\s,，:：]+/, '');
+      const em = rest.match(/\s*[,，]?\s*(?:아니면|그렇지\s*않으면|아닐\s*때는?|아니라면|안\s*그러면)\s*[,，:：]?\s*/);
+      let thenStr = rest, elseStr = null;
+      if (em) { thenStr = rest.slice(0, em.index); elseStr = rest.slice(em.index + em[0].length); }
+      return { cond, thenStr: thenStr.trim(), elseStr: elseStr == null ? null : elseStr.trim() };
+    }
+    return null;
+  }
+
+  // 몸통 문자열 → {nodes, notes, desc}
+  function parseBody(s, ctx, src) {
+    const out = clauseResult();
+    const iff = findIf(s);
+    if (iff) {
+      const R = ctx.robot;
+      const prob = condPortProblem(iff.cond, R);
+      if (prob) { bad(out, prob); return out; }
+      if (iff.cond.guessed) guess(out, iff.cond.note);
+      const th = iff.thenStr ? parseBody(iff.thenStr, ctx, src) : clauseResult();
+      const el = iff.elseStr != null ? (iff.elseStr ? parseBody(iff.elseStr, ctx, src) : clauseResult()) : null;
+      const node = { t: 'if', cond: iff.cond, then: th.nodes, else: el ? el.nodes : null, src, open: !iff.thenStr };
+      out.nodes.push(node);
+      out.notes.push(...th.notes, ...(el ? el.notes : []));
+      const ct = condText(iff.cond, R);
+      out.desc.push(`만약 ${ct} → ${th.desc.join(', ') || '(아래 줄)'}${el ? ` / 아니면 → ${el.desc.join(', ') || '(아래 줄)'}` : ''}`);
+      return out;
+    }
+    for (const c of splitClauses(s)) {
+      const r = parseClause(c, ctx);
+      r.nodes.forEach(n => (n.src = src));
+      out.nodes.push(...r.nodes); out.notes.push(...r.notes); out.desc.push(...r.desc);
+    }
+    return out;
+  }
+
+  function stamp(nodes, src) {
+    nodes.forEach(n => {
+      if (n.src == null) n.src = src;
+      ['body', 'then', 'else'].forEach(k => n[k] && stamp(n[k], src));
+    });
+  }
+
+  function parseLine(raw, ctx, src) {
+    const s = norm(raw);
+    let m;
+    const R = clauseResult();
+    // 무한 반복
+    m = s.match(/^(?:계속|무한|영원히|끝없이|항상|무한히)\s*(?:반복|되풀이)(?:해|하기|해줘|해 줘|하자|해요)?\s*[:：,，]?\s*(.*)$/)
+      || s.match(/^(.+?)\s*(?:을|를|이것을|이걸)?\s*(?:계속|무한|영원히|끝없이|무한히)\s*(?:반복|되풀이)(?:해|하기|해줘|해 줘|하자|해요)?$/);
+    if (m) {
+      const bodyStr = m[1] || '';
+      const b = bodyStr ? parseBody(bodyStr, ctx, src) : clauseResult();
+      const node = { t: 'loop', body: b.nodes, src, open: !bodyStr };
+      stamp(node.body, src);
+      R.nodes.push(node); R.notes.push(...b.notes);
+      R.desc.push(`계속 반복: ${b.desc.join(', ') || '(아래 줄)'}`);
+      return R;
+    }
+    m = s.match(new RegExp('^' + NUMRE + '\\s*번\\s*(?:반복|되풀이)(?:해|하기|해줘|해 줘|하자|해요)?\\s*[:：,，]?\\s*(.*)$'))
+      || s.match(new RegExp('^(.+?)\\s*(?:을|를|이것을|이걸)?\\s*' + NUMRE + '\\s*번\\s*(?:반복|되풀이)(?:해|하기|해줘|해 줘|하자|해요)?$'));
+    if (m) {
+      let n, bodyStr;
+      if (num(m[1]) != null && m.length >= 3 && new RegExp('^' + NUMRE + '$').test(m[1])) { n = num(m[1]); bodyStr = m[2]; }
+      else { bodyStr = m[1]; n = num(m[2]); }
+      if (!Number.isInteger(n) || n < 1) { bad(R, '반복 횟수는 1, 2, 3처럼 정수로 말해 주세요'); return R; }
+      const b = bodyStr ? parseBody(bodyStr, ctx, src) : clauseResult();
+      const node = { t: 'rep', n, body: b.nodes, src, open: !bodyStr };
+      stamp(node.body, src);
+      R.nodes.push(node); R.notes.push(...b.notes);
+      R.desc.push(`${n}번 반복: ${b.desc.join(', ') || '(아래 줄)'}`);
+      return R;
+    }
+    if (/^(아니면|그렇지\s*않으면|아니라면)\s*[:：]?$/.test(s)) return { nodes: [], notes: [], desc: ['아니면 → (아래 줄)'], elseOpener: true };
+    const b = parseBody(s, ctx, src);
+    stamp(b.nodes, src);
+    return b;
+  }
+
+  /* ---------- 프로그램 전체 ---------- */
+  function lineLevel(raw) {
+    const m = raw.match(/^([\s\-·•ㄴ>]*)/);
+    const lead = m ? m[1] : '';
+    const marks = (lead.match(/[\-·•ㄴ>]/g) || []).length;
+    if (marks) return marks;
+    const sp = lead.replace(/\t/g, '  ').length;
+    return Math.floor(sp / 2);
+  }
+
+  function parseProgram(text, robot) {
+    const ctx = { robot };
+    const rawLines = String(text || '').split(/\r?\n/);
+    const lines = [];
+    const top = [];
+    const stack = [{ level: -1, list: top, node: null }];
+    const lastAt = {};
+    rawLines.forEach((raw, i) => {
+      const clean = raw.replace(/^[\s\-·•ㄴ>]+/, '').trim();
+      if (!clean || /^(#|\/\/)/.test(clean)) { lines.push({ i, raw, empty: true }); return; }
+      const level = lineLevel(raw);
+      const res = parseLine(clean, ctx, i);
+      if (res.elseOpener) {
+        while (stack.length > 1 && stack[stack.length - 1].level > level) stack.pop();
+        let target = lastAt[level];
+        if (target && target.t === 'if') {
+          target.else = [];
+          while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+          stack.push({ level, list: target.else, node: target });
+          lines.push({ i, raw, level, st: 'ok', notes: [], desc: res.desc });
+        } else {
+          lines.push({ i, raw, level, st: 'bad', notes: [{ k: 'bad', msg: '‘아니면’ 앞에 ‘만약 ~면:’ 줄이 있어야 해요' }], desc: [] });
+        }
+        return;
+      }
+      while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
+      const parent = stack[stack.length - 1];
+      parent.list.push(...res.nodes);
+      const last = res.nodes[res.nodes.length - 1];
+      if (last) lastAt[level] = last;
+      if (last && last.open) {
+        const slot = last.t === 'if' ? last.then : last.body;
+        stack.push({ level, list: slot, node: last });
+      }
+      const st = res.notes.some(n => n.k === 'bad') ? 'bad' : res.notes.some(n => n.k === 'guess') ? 'guess' : 'ok';
+      lines.push({ i, raw, level, st, notes: res.notes, desc: res.desc, nodes: res.nodes });
+    });
+    // 후처리: 반복(계속) 밖의 ‘~하면’(아니면 없음) → 기다렸다가 하기
+    function fix(list, inLoop) {
+      for (let k = 0; k < list.length; k++) {
+        const n = list[k];
+        if (n.t === 'if' && !n.else && !inLoop) {
+          const seq = [{ t: 'until', cond: n.cond, src: n.src, ev: true }, ...n.then];
+          list.splice(k, 1, ...seq);
+          k += seq.length - 1;
+          const L = lines.find(l => l.i === n.src);
+          if (L) L.desc = L.desc.map(d => d.replace(/^만약 .+? → /, `${condText(n.cond, robot, 1)} 기다렸다가 → `));
+          fix(n.then, inLoop);
+          continue;
+        }
+        if (n.t === 'if' && n.else && !inLoop) {
+          const L = lines.find(l => l.i === n.src);
+          if (L && !L.notes.some(x => x.k === 'tip' && /한 번만/.test(x.msg))) L.notes.push({ k: 'tip', msg: '‘만약’은 이 줄을 지날 때 한 번만 확인해요. 계속 확인하려면 앞에 ‘계속 반복:’을 붙여요' });
+        }
+        if (n.body) fix(n.body, inLoop || n.t === 'loop');
+        if (n.then) fix(n.then, inLoop);
+        if (n.else) fix(n.else, inLoop);
+      }
+    }
+    fix(top, false);
+    // 끝맺음 점검
+    const lastTop = top[top.length - 1];
+    if (lastTop) {
+      const L = lines.find(l => l.i === lastTop.src);
+      if (L && (lastTop.t === 'go' || lastTop.t === 'spin')) {
+        L.notes.push({ k: 'guess', msg: '여기서 프로그램이 끝나서 로봇이 바로 멈춰요. ‘~까지’나 ‘3초 동안’을 넣어 보세요' });
+        if (L.st === 'ok') L.st = 'guess';
+      }
+      if (L && (lastTop.t === 'img' || lastTop.t === 'light')) {
+        L.notes.push({ k: 'tip', msg: '프로그램이 끝나면 화면이 바로 바뀔 수 있어요. 뒤에 ‘3초 기다려’를 붙이면 잘 보여요' });
+      }
+    }
+    const counts = { ok: 0, guess: 0, bad: 0 };
+    lines.forEach(l => { if (!l.empty) counts[l.st]++; });
+    return { lines, nodes: top, counts };
+  }
+
+  /* ---------- 파이썬 만들기 ---------- */
+  function walk(nodes, f) { nodes.forEach(n => { f(n); ['body', 'then', 'else'].forEach(k => n[k] && walk(n[k], f)); }); }
+
+  function pyStr(t) { return '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+
+  function generate(prog, robot, opt) {
+    opt = opt || {};
+    const R = robot, com = opt.comments !== false;
+    const use = new Set();
+    walk(prog.nodes, n => {
+      if (['move', 'turn', 'go', 'spin', 'stop'].includes(n.t)) use.add('pair');
+      if (n.t === 'motor') { use.add('motor'); use.add('port'); }
+      if (n.t === 'img' || n.t === 'write' || n.t === 'clear') use.add('lm');
+      if (n.t === 'beep') use.add('sound');
+      if (n.t === 'light') { use.add('light'); use.add('color'); }
+      const c = n.cond;
+      if (c) {
+        if (c.type === 'color') { use.add('cs'); use.add('color'); use.add('port'); }
+        if (c.type === 'dist') { use.add('ds'); use.add('port'); }
+        if (c.type === 'force') { use.add('fs'); use.add('port'); }
+        if (c.type === 'button') use.add('button');
+      }
+    });
+    if (use.has('pair')) use.add('port');
+    const out = [];
+    const lineText = i => (prog.lines.find(l => l.i === i) || {}).raw;
+    out.push('# 말로 코딩 스튜디오에서 만든 코드 (SPIKE App 3 파이썬)');
+    out.push(`# 로봇: ${R.name}`);
+    const hubParts = [];
+    if (use.has('port')) hubParts.push('port');
+    if (use.has('lm')) hubParts.push('light_matrix');
+    if (use.has('sound')) hubParts.push('sound');
+    if (use.has('button')) hubParts.push('button');
+    if (use.has('light')) hubParts.push('light');
+    if (hubParts.length) out.push('from hub import ' + hubParts.join(', '));
+    out.push('import runloop');
+    if (use.has('pair')) out.push('import motor_pair');
+    if (use.has('motor')) out.push('import motor');
+    if (use.has('cs')) out.push('import color_sensor');
+    if (use.has('color')) out.push('import color');
+    if (use.has('ds')) out.push('import distance_sensor');
+    if (use.has('fs')) out.push('import force_sensor');
+    out.push('');
+    out.push('async def main():');
+    if (use.has('pair')) out.push(`    motor_pair.pair(motor_pair.PAIR_1, port.${R.L}, port.${R.R})` + (com ? `  # 바퀴 모터: 왼쪽 ${R.L}, 오른쪽 ${R.R}` : ''));
+    const said = new Set();
+    const vars = ['i', 'j', 'k', 'n'];
+    function emit(list, ind, depth) {
+      if (!list.length) { out.push(ind + 'pass'); return; }
+      list.forEach(n => {
+        if (com && n.src != null && !said.has(n.src)) {
+          said.add(n.src);
+          const t = (lineText(n.src) || '').replace(/^[\s\-·•ㄴ>]+/, '').trim();
+          if (t) out.push(`${ind}# ${n.src + 1}번 줄: ${t}`);
+        }
+        const P = 'motor_pair.PAIR_1';
+        switch (n.t) {
+          case 'move': {
+            const sgn = n.dir;
+            if (n.ms != null) out.push(`${ind}await motor_pair.move_for_time(${P}, ${n.ms}, 0, velocity=${n.v * sgn})`);
+            else {
+              const deg = n.rot != null ? ROUND(n.rot * 360) : cmToDeg(n.cm, R);
+              out.push(`${ind}await motor_pair.move_for_degrees(${P}, ${deg * sgn}, 0, velocity=${n.v})`);
+            }
+            break;
+          }
+          case 'turn': {
+            const d = turnToDeg(n.deg, R);
+            const l = n.side === 'R' ? n.v : -n.v, r = -l;
+            out.push(`${ind}await motor_pair.move_tank_for_degrees(${P}, ${d}, ${l}, ${r})`);
+            break;
+          }
+          case 'go': out.push(`${ind}motor_pair.move(${P}, 0, velocity=${n.v * n.dir})`); break;
+          case 'spin': { const l = n.side === 'R' ? n.v : -n.v; out.push(`${ind}motor_pair.move_tank(${P}, ${l}, ${-l})`); break; }
+          case 'stop': out.push(`${ind}motor_pair.stop(${P})`); break;
+          case 'wait': out.push(`${ind}await runloop.sleep_ms(${n.ms})`); break;
+          case 'until': out.push(`${ind}await runloop.until(lambda: ${condPy(n.cond, R)})`); break;
+          case 'img': out.push(`${ind}light_matrix.show_image(light_matrix.IMAGE_${n.k})`); break;
+          case 'write': out.push(`${ind}await light_matrix.write(${pyStr(n.text)})`); break;
+          case 'clear': out.push(`${ind}light_matrix.clear()`); break;
+          case 'light': out.push(`${ind}light.color(light.POWER, color.${n.c})`); break;
+          case 'beep': out.push(`${ind}await sound.beep(${n.f}, ${n.ms}, 100)`); break;
+          case 'motor': out.push(`${ind}await motor.run_for_degrees(port.${n.port}, ${n.deg}, ${n.v})`); break;
+          case 'rep': out.push(`${ind}for ${vars[depth] || 'x'} in range(${n.n}):`); emit(n.body, ind + '    ', depth + 1); break;
+          case 'loop':
+            out.push(`${ind}while True:`);
+            emit(n.body, ind + '    ', depth + 1);
+            out.push(`${ind}    await runloop.sleep_ms(10)` + (com ? '  # 잠깐 쉬고 다시 확인' : ''));
+            break;
+          case 'if':
+            out.push(`${ind}if ${condPy(n.cond, R)}:`);
+            emit(n.then, ind + '    ', depth);
+            if (n.else) { out.push(`${ind}else:`); emit(n.else, ind + '    ', depth); }
+            break;
+        }
+      });
+    }
+    emit(prog.nodes, '    ', 0);
+    out.push('');
+    out.push('runloop.run(main())');
+    return out.join('\n');
+  }
+
+  /* ---------- 블록 힌트 ---------- */
+  function blockHints(prog, R) {
+    const out = [{ d: 0, cat: '이벤트', txt: '프로그램이 시작되면' }];
+    if (prog.nodes.some(function f(n) { return ['move', 'turn', 'go', 'spin', 'stop'].includes(n.t) || ['body', 'then', 'else'].some(k => n[k] && n[k].some(f)); }))
+      out.push({ d: 0, cat: '움직임', txt: `이동 모터를 ${R.L}+${R.R}(으)로 설정` });
+    function go(list, d) {
+      list.forEach(n => {
+        const P = { d };
+        switch (n.t) {
+          case 'move':
+            if (n.ms != null) out.push({ ...P, cat: '움직임', txt: `${n.dir > 0 ? '↑' : '↓'} 방향으로 ${n.ms / 1000}초 이동` });
+            else if (n.rot != null) out.push({ ...P, cat: '움직임', txt: `${n.dir > 0 ? '↑' : '↓'} 방향으로 ${n.rot}회전 이동` });
+            else out.push({ ...P, cat: '움직임', txt: `${n.dir > 0 ? '↑' : '↓'} 방향으로 ${n.cm}cm 이동` });
+            break;
+          case 'turn': out.push({ ...P, cat: '움직임', txt: `${n.side === 'R' ? '↻ 오른쪽' : '↺ 왼쪽'} 방향으로 ${turnToDeg(n.deg, R)}도 이동 (모터 각도)` }); break;
+          case 'go': out.push({ ...P, cat: '움직임', txt: `${n.dir > 0 ? '↑' : '↓'} 방향으로 이동 시작` }); break;
+          case 'spin': out.push({ ...P, cat: '움직임', txt: `${n.side === 'R' ? '↻ 오른쪽' : '↺ 왼쪽'} 방향으로 이동 시작` }); break;
+          case 'stop': out.push({ ...P, cat: '움직임', txt: '이동 멈추기' }); break;
+          case 'wait': out.push({ ...P, cat: '제어', txt: `${n.ms / 1000}초 기다리기` }); break;
+          case 'until': out.push({ ...P, cat: '제어', txt: `~할 때까지 기다리기 + 센서: ${condText(n.cond, R)}` }); break;
+          case 'img': out.push({ ...P, cat: '라이트', txt: `이미지 켜기: ${imageBy(n.k).name}` }); break;
+          case 'write': out.push({ ...P, cat: '라이트', txt: `글자 쓰기: ${n.text}` }); break;
+          case 'clear': out.push({ ...P, cat: '라이트', txt: '끄기' }); break;
+          case 'light': out.push({ ...P, cat: '라이트', txt: `센터 버튼 라이트를 ${colorBy(n.c).name}으로` }); break;
+          case 'beep': out.push({ ...P, cat: '사운드', txt: `비프음 ${n.ms / 1000}초 재생${n.note ? ` (${n.note})` : ''}` }); break;
+          case 'motor': out.push({ ...P, cat: '모터', txt: `${n.port} 모터를 ${n.deg}도 실행` }); break;
+          case 'rep': out.push({ ...P, cat: '제어', txt: `${n.n}번 반복하기` }); go(n.body, d + 1); break;
+          case 'loop': out.push({ ...P, cat: '제어', txt: '무한 반복하기' }); go(n.body, d + 1); break;
+          case 'if':
+            out.push({ ...P, cat: '제어', txt: `만약 ${condText(n.cond, R)} 라면` });
+            go(n.then, d + 1);
+            if (n.else) { out.push({ ...P, cat: '제어', txt: '아니면' }); go(n.else, d + 1); }
+            break;
+        }
+      });
+    }
+    go(prog.nodes, 0);
+    return out;
+  }
+
+  /* ---------- AI가 만든 코드 검사 ---------- */
+  function checkCode(code, R) {
+    const res = [];
+    const lines = String(code || '').split(/\r?\n/);
+    const add = (lv, msg, ln) => res.push({ lv, msg, ln });
+    if (!code.trim()) return [{ lv: 'warn', msg: '검사할 코드를 붙여 넣어 주세요' }];
+    if (/from\s+spike\s+import|PrimeHub\s*\(|MotorPair\s*\(|wait_for_seconds|from\s+mindstorms|hub\.speaker|ColorSensor\s*\(|DistanceSensor\s*\(/.test(code))
+      add('err', '예전 SPIKE 2 문법이 섞여 있어요(from spike import, PrimeHub 등). SPIKE App 3에서는 오류가 나요. AI에게 ‘SPIKE App 3 파이썬으로 다시’라고 요청하세요');
+    if (!/async\s+def\s+\w+\s*\(/.test(code)) add('err', 'async def main(): 이 없어요. SPIKE App 3 코드는 async 함수 안에 써야 해요');
+    if (!/runloop\.run\s*\(/.test(code)) add('err', '마지막 줄에 runloop.run(main())이 없어요. 이 줄이 없으면 아무 일도 일어나지 않아요');
+    if (/import\s+time|time\.sleep\s*\(/.test(code)) add('warn', 'time.sleep 대신 await runloop.sleep_ms(밀리초)를 쓰는 게 안전해요');
+    const old2 = res.some(r => /SPIKE 2/.test(r.msg));
+    const awaitables = /(motor_pair\.move_for_degrees|motor_pair\.move_for_time|motor_pair\.move_tank_for_degrees|motor_pair\.move_tank_for_time|motor\.run_for_degrees|motor\.run_for_time|motor\.run_to_absolute_position|motor\.run_to_relative_position|light_matrix\.write|sound\.beep|runloop\.sleep_ms|runloop\.until)\s*\(/;
+    lines.forEach((l, i) => {
+      const t = l.replace(/#.*$/, '');
+      const m = t.match(awaitables);
+      if (!old2 && m && !/await\s+/.test(t.slice(0, m.index + 1)) && !/lambda/.test(t)) add('err', `${m[1]} 앞에 await가 빠졌어요`, i + 1);
+      const w = t.match(/light_matrix\.write\(\s*["'](.*?)["']/);
+      if (w && /[^\x20-\x7e]/.test(w[1])) add('warn', '허브 화면에는 한글이 보이지 않아요. 영어·숫자로 바꿔 주세요', i + 1);
+    });
+    // while True 안에 await가 있는지
+    lines.forEach((l, i) => {
+      const m = l.match(/^(\s*)while\s+True\s*:/);
+      if (!m) return;
+      const ind = m[1].length;
+      let hasAwait = false;
+      for (let j = i + 1; j < lines.length; j++) {
+        const lj = lines[j]; if (!lj.trim()) continue;
+        const ij = lj.match(/^\s*/)[0].length; if (ij <= ind) break;
+        if (/\bawait\b/.test(lj)) { hasAwait = true; break; }
+      }
+      if (!hasAwait) add('warn', 'while True 반복 안에 await가 없어요. await runloop.sleep_ms(10)을 넣어 주세요', i + 1);
+    });
+    // 포트 비교
+    const pm = code.match(/motor_pair\.pair\(\s*motor_pair\.PAIR_\d\s*,\s*port\.([A-F])\s*,\s*port\.([A-F])/);
+    if (pm && R && R.L && (pm[1] !== R.L || pm[2] !== R.R)) add('warn', `바퀴 모터 포트가 지금 로봇 설정(왼쪽 ${R.L}, 오른쪽 ${R.R})과 달라요: 코드는 ${pm[1]}, ${pm[2]}`);
+    const cs = code.match(/color_sensor\.\w+\(\s*port\.([A-F])/);
+    if (cs && R && R.colorPort && cs[1] !== R.colorPort) add('warn', `색 센서 포트가 설정(${R.colorPort})과 달라요: 코드는 ${cs[1]}`);
+    const ds = code.match(/distance_sensor\.\w+\(\s*port\.([A-F])/);
+    if (ds && R && R.distPort && ds[1] !== R.distPort) add('warn', `거리 센서 포트가 설정(${R.distPort})과 달라요: 코드는 ${ds[1]}`);
+    ['motor_pair', 'motor', 'color_sensor', 'distance_sensor', 'force_sensor', 'color', 'runloop'].forEach(mod => {
+      const used = new RegExp('(^|[^\\w.])' + mod + '\\.').test(code);
+      const imp = new RegExp('import\\s+[^\\n]*\\b' + mod + '\\b').test(code);
+      if (used && !imp) add('err', `${mod}를 쓰는데 import ${mod} 줄이 없어요`);
+    });
+    ['light_matrix', 'sound', 'button', 'port', 'light'].forEach(mod => {
+      const used = new RegExp('(^|[^\\w.])' + mod + '\\.').test(code);
+      const imp = new RegExp('from\\s+hub\\s+import[^\\n]*\\b' + mod + '\\b').test(code);
+      if (used && !imp) add('err', `${mod}를 쓰는데 from hub import ${mod}가 없어요`);
+    });
+    if (!res.some(r => r.lv === 'err')) res.unshift({ lv: 'ok', msg: '큰 문제는 보이지 않아요. SPIKE 앱에 붙여 넣고 실행해 보세요' });
+    return res;
+  }
+
+  /* ---------- AI 요청문 ---------- */
+  function aiPrompt(text, R, mission) {
+    const p = x => (x ? `port.${x}` : '없음');
+    return [
+      '너는 초등학생이 말로 한 요청을 LEGO Education SPIKE Prime 파이썬 코드로 바꿔 주는 도우미야.',
+      '',
+      '[꼭 지킬 것]',
+      '- SPIKE App 3 파이썬(MicroPython)으로만 써. 예전 SPIKE 2 문법(from spike import, PrimeHub, MotorPair, wait_for_seconds)은 쓰지 마.',
+      '- 모든 명령은 async def main(): 안에 쓰고, 마지막 줄은 runloop.run(main())으로 끝내.',
+      '- 시간이 걸리는 함수(motor_pair.move_for_degrees, move_for_time, move_tank_for_degrees, motor.run_for_degrees, light_matrix.write, sound.beep, runloop.sleep_ms, runloop.until) 앞에는 await를 붙여.',
+      '- while True 반복 안에는 await runloop.sleep_ms(10)을 넣어.',
+      '- 허브 화면 글자(light_matrix.write)는 영어와 숫자만 써.',
+      '- 줄마다 초등학생이 읽을 수 있는 한국어 주석을 달아.',
+      '',
+      '[로봇]',
+      `- 모델: ${R.name}${R.where ? ' (' + R.where + ')' : ''}`,
+      R.L ? `- 바퀴 모터: 왼쪽 ${p(R.L)}, 오른쪽 ${p(R.R)} → motor_pair.PAIR_1로 묶기` : '- 바퀴 모터: 없음(허브만 사용)',
+      `- 색 센서: ${p(R.colorPort)} / 거리 센서: ${p(R.distPort)} / 힘 센서: ${p(R.forcePort)} / 추가 모터: ${p(R.extraPort)}`,
+      R.L ? `- 바퀴가 한 바퀴(360도) 돌면 약 ${R.wheelCm}cm 가고, 제자리에서 90도 돌려면 모터를 약 ${ROUND(90 * R.turnFactor)}도 돌려.` : '',
+      mission ? `\n[미션]\n- ${mission}` : '',
+      '',
+      '[학생의 말]',
+      String(text || '').trim() || '(여기에 학생의 말을 넣어 주세요)',
+      '',
+      '[답하는 방법]',
+      '1) 그대로 복사해서 SPIKE 앱에 붙여 넣을 수 있는 전체 코드 하나',
+      '2) 학생의 말이 애매해서 네가 추측한 부분이 있으면 짧은 목록으로 알려 줘. 학생이 말을 고칠 수 있게.'
+    ].filter(x => x !== '').join('\n');
+  }
+
+  const API = { parseProgram, generate, blockHints, checkCode, aiPrompt, parseCondition, condText, COLORS, IMAGES, colorBy, imageBy, cmToDeg, turnToDeg, PORTS, splitClauses };
+  G.MalEngine = API;
+  if (typeof module !== 'undefined') module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const E = window.MalEngine;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const W = 180, H = 120;
+
+const ROBOTS = [
+  { id: 'hub', name: '허브만', sub: '조립 없이 허브 하나', where: '조립하지 않아도 돼요. 허브만 연결하면 화면, 소리, 버튼을 쓸 수 있어요.', L: null, R: null, wheelCm: 17.6, turnFactor: 2, colorPort: null, distPort: null, forcePort: null, extraPort: null },
+  { id: 'base', name: '드라이빙 베이스', sub: '바퀴 2개 자동차', where: 'SPIKE 앱의 조립 메뉴에서 ‘드라이빙 베이스’ 설명서를 보고 만들어요. 센서는 남는 포트에 꽂고 아래 포트를 맞춰 주세요.', L: 'C', R: 'D', wheelCm: 17.6, turnFactor: 2, colorPort: 'E', distPort: 'F', forcePort: 'B', extraPort: null },
+  { id: 'hopper', name: '호퍼', sub: '다리로 걷는 로봇', where: 'SPIKE Prime 파이썬 수업 ‘Hopper Run’에 나오는 호퍼 모델이에요. 다리로 걸어서 cm·각도가 대략적이에요.', L: 'E', R: 'F', legs: true, wheelCm: 10, turnFactor: 3, colorPort: null, distPort: null, forcePort: null, extraPort: null },
+  { id: 'custom', name: '내가 만든 로봇', sub: '포트를 직접 정해요', where: '우리 모둠이 만든 로봇이에요. 실제로 꽂은 포트와 똑같이 아래에서 골라 주세요.', L: 'A', R: 'B', wheelCm: 17.6, turnFactor: 2, colorPort: null, distPort: null, forcePort: null, extraPort: null }
+];
+
+const MISSIONS = [
+  { id: 'hello', name: '허브야, 인사해', lv: '처음', robot: 'hub', goal: '허브 화면에 그림을 보여 주고, 소리를 내고, 영어 글자로 인사해요.', hint: ['웃는 얼굴', '삐 소리', 'HI라고 써', '기다려'], checks: ['img', 'beep', 'write'] },
+  { id: 'square', name: '정사각형 그리기', lv: '기초', robot: 'base', goal: '한 변이 30cm인 정사각형을 따라 달려서 출발점으로 돌아와요. 같은 말을 네 번 쓰지 말고 반복을 써 봐요.', hint: ['앞으로 30cm', '오른쪽으로 90도', '4번 반복'], start: { x: 60, y: 70, a: 0 }, checks: ['home', 'rep', 'safe'] },
+  { id: 'red', name: '빨간 선에서 멈춰', lv: '센서', robot: 'base', goal: '앞으로 가다가 빨간 선 위에서 멈추고 웃는 얼굴을 보여 줘요. 거리를 재지 말고 색 센서가 알아채게 해요.', hint: ['빨간색이 보일', '때까지', '웃는 얼굴'], start: { x: 25, y: 60, a: 0 }, zones: [{ x: 118, y: 0, w: 12, h: 120, c: 'RED' }], checks: ['onRed', 'sColor', 'img'] },
+  { id: 'wall', name: '상자 앞에서 멈춰', lv: '센서', robot: 'base', goal: '상자를 향해 가다가 부딪히기 전에 멈추고 삐 소리를 내요.', hint: ['상자가', 'cm보다 가까워질 때까지', '삐 소리'], start: { x: 25, y: 60, a: 0 }, boxes: [{ x: 140, y: 42, w: 22, h: 36 }], checks: ['near', 'sDist', 'beep', 'safe'] },
+  { id: 'signal', name: '출발 신호', lv: '센서', robot: 'base', goal: '힘 센서나 허브 버튼을 누르면 출발해서 50cm를 가요. 미리 실행에서는 가상 센서 버튼을 눌러요.', hint: ['힘 센서를 누르면', '왼쪽 버튼', '50cm'], start: { x: 25, y: 60, a: 0 }, checks: ['signal', 'after40'] },
+  { id: 'park', name: '주차하기', lv: '도전', robot: 'base', goal: '상자를 피해서 초록 주차칸 안에 멈춰요. 매트 눈금(10cm)을 보며 거리와 방향을 정해요.', hint: ['앞으로 ○cm', '왼쪽으로 90도', '오른쪽으로 90도'], start: { x: 22, y: 22, a: 0 }, zones: [{ x: 128, y: 78, w: 36, h: 34, c: 'GREEN' }], boxes: [{ x: 70, y: 0, w: 22, h: 50 }], checks: ['inGreen', 'safe'] },
+  { id: 'avoid', name: '장애물 피하기', lv: '도전', robot: 'base', goal: '계속 반복하면서, 앞에 무언가 가까우면 방향을 바꾸고 아니면 앞으로 가요. 15초 동안 한 번도 부딪히지 않으면 성공이에요.', hint: ['계속 반복', '가까우면', '아니면'], walls: true, limit: 16, start: { x: 30, y: 60, a: 0 }, boxes: [{ x: 80, y: 76, w: 22, h: 22 }, { x: 124, y: 18, w: 22, h: 28 }], checks: ['loop', 'ifs', 'survive'] },
+  { id: 'hop', name: '호퍼야, 걸어라', lv: '기초', robot: 'hopper', goal: '호퍼가 앞으로 걸어간 뒤 하트를 보여 줘요. 다리로 걷는 로봇은 cm보다 ‘초’로 말하는 게 정확해요.', hint: ['3초 동안', '앞으로', '하트'], start: { x: 30, y: 60, a: 0 }, checks: ['moved30', 'heart'] },
+  { id: 'free', name: '자유 연습', lv: '자유', robot: null, goal: '하고 싶은 대로 말해 봐요. 매트에 빨간 칸, 검은 선, 초록 칸, 상자가 있어요.', start: { x: 25, y: 60, a: 0 }, zones: [{ x: 60, y: 0, w: 10, h: 40, c: 'RED' }, { x: 95, y: 0, w: 4, h: 120, c: 'BLACK' }, { x: 130, y: 85, w: 30, h: 30, c: 'GREEN' }], boxes: [{ x: 150, y: 30, w: 20, h: 24 }], checks: [] }
+];
+
+const SAMPLE = '앞으로 30cm 가\n오른쪽으로 돌아';
+
+const WORDS = [
+  ['움직이기', ['앞으로 20cm 가', '뒤로 10cm 가', '앞으로 2초 동안 빠르게 가', '앞으로 계속 가', '멈춰']],
+  ['방향 바꾸기', ['오른쪽으로 90도 돌아', '왼쪽으로 90도 돌아', '뒤로 돌아', '3초 동안 왼쪽으로 돌아']],
+  ['센서', ['빨간색이 보일 때까지 앞으로 가', '상자가 10cm보다 가까워질 때까지 앞으로 가', '힘 센서를 누를 때까지 기다려', '왼쪽 버튼을 누르면 하트 보여줘']],
+  ['화면·소리·불빛', ['웃는 얼굴 보여줘', '하트를 2초 동안 보여줘', 'HI라고 써', '삐 소리 내', '도레미파솔 연주해', '불을 초록색으로 켜']],
+  ['반복·만약', ['4번 반복: 앞으로 30cm 가고 오른쪽으로 90도 돌아', '계속 반복: 상자가 15cm보다 가까우면 오른쪽으로 90도 돌고 아니면 앞으로 계속 가', '1초 기다려']],
+  ['추가 모터', ['A 모터를 1바퀴 돌려', '팔 모터를 거꾸로 90도 돌려']]
+];
+
+const CK = {
+  img: { t: '화면에 그림 보여 주기', f: S => S.ev.img },
+  heart: { t: '하트 보여 주기', f: S => S.ev.imgs.has('HEART') },
+  beep: { t: '소리 내기', f: S => S.ev.beep },
+  write: { t: '영어 글자로 인사하기', f: S => S.ev.write },
+  home: { t: '정사각형을 달려 출발점 가까이(10cm 안) 돌아오기', f: (S, P, M) => S.done && S.odo >= 100 && Math.hypot(S.x - M.start.x, S.y - M.start.y) <= 10 },
+  rep: { t: '반복을 써서 짧게 말하기', f: (S, P) => has(P, n => n.t === 'rep' || n.t === 'loop') },
+  safe: { t: '부딪히거나 매트 밖으로 나가지 않기', f: S => S.finished && !S.crash && !S.off && S.kind !== 'user' },
+  onRed: { t: '빨간 선 위에서 멈추기', f: S => S.done && colorNow() === 'RED' },
+  sColor: { t: '색 센서로 알아채기', f: (S, P) => has(P, n => n.cond && n.cond.type === 'color') },
+  near: { t: '상자 앞 15cm 안에서 멈추기', f: S => { const d = distNow(); return S.done && !S.crash && d >= 0 && d <= 150; } },
+  sDist: { t: '거리 센서로 알아채기', f: (S, P) => has(P, n => n.cond && n.cond.type === 'dist') },
+  signal: { t: '신호(힘 센서나 버튼)를 기다리기', f: S => S.ev.signal },
+  after40: { t: '신호를 받은 뒤 40cm 넘게 가기', f: S => S.odoAtSignal != null && S.odo - S.odoAtSignal >= 40 },
+  inGreen: { t: '초록 주차칸 안에 멈추기', f: (S, P, M) => S.done && inRect(S.x, S.y, M.zones[0]) },
+  loop: { t: '계속 반복 쓰기', f: (S, P) => has(P, n => n.t === 'loop') },
+  ifs: { t: '만약 ~면 / 아니면 쓰기', f: (S, P) => has(P, n => n.t === 'if') },
+  survive: { t: '15초 동안 부딪히지 않기', f: S => S.t >= 15 && !S.crash && !S.off },
+  moved30: { t: '앞으로 30cm 넘게 걷기', f: S => S.odo >= 30 }
+};
+
+const CATCOL = { 이벤트: '#ffcd00', 움직임: '#ff8ec6', 모터: '#7cc8ff', 라이트: '#c9a6ff', 사운드: '#ff9f6b', 제어: '#ffb347', 센서: '#7fe0c4' };
+const ROLES = [['L', '왼쪽 바퀴 모터'], ['R', '오른쪽 바퀴 모터'], ['colorPort', '색 센서'], ['distPort', '거리 센서'], ['forcePort', '힘 센서'], ['extraPort', '추가 모터(팔 등)']];
+
+/* ---------- 저장 ---------- */
+const KEY = 'malcoding-spike-v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+st.robots = st.robots || {}; st.texts = st.texts || {}; st.hist = st.hist || {};
+st.robotId = st.robotId || 'base'; st.missionId = st.missionId || 'square';
+if (st.comments == null) st.comments = true;
+if (st.texts.square == null && !st.started) st.texts.square = SAMPLE;
+st.started = true;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+const robot = () => { const b = ROBOTS.find(r => r.id === st.robotId) || ROBOTS[1]; return Object.assign({}, b, st.robots[b.id] || {}); };
+const mission = () => MISSIONS.find(m => m.id === st.missionId) || MISSIONS[1];
+
+function has(P, pred) { let f = false; (function w(l) { l.forEach(n => { if (pred(n)) f = true; ['body', 'then', 'else'].forEach(k => n[k] && w(n[k])); }); })(P.nodes); return f; }
+function inRect(x, y, r) { return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+
+let toastT = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- 고르기 ---------- */
+function renderPickers() {
+  $('#robots').innerHTML = ROBOTS.map(r => `<button class="chip" data-r="${r.id}" aria-pressed="${r.id === st.robotId}"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span></button>`).join('');
+  $('#missions').innerHTML = MISSIONS.map(m => `<button class="chip" data-m="${m.id}" aria-pressed="${m.id === st.missionId}"><b>${esc(m.name)}<span class="tag">${esc(m.lv)}</span></b><span>${m.robot ? esc(ROBOTS.find(r => r.id === m.robot).name) : '아무 로봇'}</span></button>`).join('');
+}
+
+let showHint = false;
+function renderMission() {
+  const m = mission();
+  $('#mcard').innerHTML = `<span class="lv">${esc(m.lv)}</span><h2>${esc(m.name)}</h2><p>${esc(m.goal)}</p>` +
+    (m.hint ? `<div class="hint"><button id="hintb" aria-expanded="${showHint}">${showHint ? '힌트 숨기기' : '힌트 보기'}</button>${showHint ? m.hint.map(h => `<span class="hw">${esc(h)}</span>`).join('') : ''}</div>` : '');
+}
+
+/* ---------- 해석과 코드 ---------- */
+let cur = { prog: null, code: '' };
+const LABEL = { ok: '알아들음', guess: '추측함', bad: '모름' };
+
+function hl(line) {
+  let inS = false, q = '', ci = -1;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (inS) { if (c === '\\') i++; else if (c === q) inS = false; }
+    else if (c === '"' || c === "'") { inS = true; q = c; }
+    else if (c === '#') { ci = i; break; }
+  }
+  const codePart = ci >= 0 ? line.slice(0, ci) : line, com = ci >= 0 ? line.slice(ci) : '';
+  const re = /("(?:\\.|[^"\\])*")|\b(async|def|await|for|in|range|while|True|False|if|else|import|from|lambda|pass|or|and)\b|\b(-?\d+)\b/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(codePart))) {
+    out += esc(codePart.slice(last, m.index));
+    out += m[1] ? `<span class="st">${esc(m[1])}</span>` : m[2] ? `<span class="kw">${m[2]}</span>` : `<span class="nu">${m[3]}</span>`;
+    last = re.lastIndex;
+  }
+  out += esc(codePart.slice(last));
+  if (com) out += `<span class="cm">${esc(com)}</span>`;
+  return out;
+}
+
+function update() {
+  const R = robot(), m = mission();
+  const text = $('#said').value;
+  st.texts[m.id] = text; save();
+  $('#sampleNote').hidden = text !== SAMPLE;
+  const P = E.parseProgram(text, R);
+  cur.prog = P;
+  cur.code = E.generate(P, R, { comments: st.comments });
+  // 이해한 내용
+  const L = P.lines.filter(l => !l.empty);
+  $('#und').innerHTML = L.map(l => `<li class="${l.st}" data-i="${l.i}"><span class="ln">${l.i + 1}</span><span class="pill">${LABEL[l.st]}</span><div><p>${esc(l.desc.join(' → ') || '—')}</p>${l.notes.map(n => `<p class="note ${n.k}">${esc(n.msg)}</p>`).join('')}</div></li>`).join('');
+  const c = P.counts, tot = c.ok + c.guess + c.bad;
+  $('#meter').innerHTML = tot ? `<i style="width:${c.ok / tot * 100}%;background:var(--ok)"></i><i style="width:${c.guess / tot * 100}%;background:var(--y)"></i><i style="width:${c.bad / tot * 100}%;background:var(--bad)"></i>` : '';
+  $('#sum').textContent = !tot ? '로봇에게 할 말을 써 보세요.' :
+    c.bad ? `알아듣지 못한 줄이 ${c.bad}개 있어요. 빨간 줄의 도움말을 보고 고쳐 보세요.` :
+    c.guess ? `로봇이 추측한 줄이 ${c.guess}개 있어요. 노란 줄을 더 정확하게 말하면 추측이 사라져요.` :
+    `${c.ok}줄 모두 정확하게 알아들었어요.`;
+  // 코드
+  $('#code').innerHTML = cur.code.split('\n').map(l => `<span class="l">${hl(l) || ' '}</span>`).join('');
+  // 블록 힌트
+  $('#blocks').innerHTML = E.blockHints(P, R).map(b => `<li style="padding-left:${b.d * 18}px"><span class="bc" style="background:${CATCOL[b.cat] || '#ddd'}">${esc(b.cat)}</span><span>${esc(b.txt)}</span></li>`).join('');
+  renderPortCheck();
+  $('#aip').value = E.aiPrompt(text, R, m.goal);
+  if (!S || !S.running) { newSim(); draw(); renderHub(); renderSensorVals(); renderResult(); }
+}
+
+function renderPortCheck() {
+  const R = robot();
+  const parts = ROLES.filter(([k]) => R[k]).map(([k, n]) => `${n} <b>${R[k]}</b>`);
+  $('#portcheck').innerHTML = `<b>${esc(R.name)}</b> 포트 확인: ${parts.length ? parts.join(' · ') : '포트를 쓰지 않아요'}<br><span class="small">${esc(R.where)}</span>`;
+}
+
+/* ---------- 로봇 설정 ---------- */
+function renderRobotSettings() {
+  const R = robot();
+  $('#rwhere').textContent = `${R.name}: ${R.where}`;
+  const roleOf = p => ROLES.filter(([k]) => R[k] === p).map(([, n]) => n);
+  const portBox = p => { const r = roleOf(p); return `<div class="port ${r.length > 1 ? 'dup' : ''} ${r.length ? '' : 'empty'}"><b>${p}</b><span>${r.length ? esc(r.join(', ')) : '비어 있음'}</span></div>`; };
+  $('#hubdia').innerHTML = `<div class="side">${['A', 'C', 'E'].map(portBox).join('')}</div><div class="hb"><i></i></div><div class="side">${['B', 'D', 'F'].map(portBox).join('')}</div>`;
+  $('#pform').innerHTML = ROLES.map(([k, n]) => `<label for="p_${k}">${n}</label><select id="p_${k}" data-k="${k}"><option value="">없음</option>${E.PORTS.map(p => `<option ${R[k] === p ? 'selected' : ''}>${p}</option>`).join('')}</select>`).join('');
+  const used = ROLES.map(([k]) => R[k]).filter(Boolean);
+  const dup = used.filter((p, i) => used.indexOf(p) !== i);
+  $('#dupw').hidden = !dup.length;
+  $('#dupw').textContent = dup.length ? `${[...new Set(dup)].join(', ')} 포트에 두 가지를 꽂을 수 없어요. 하나를 바꿔 주세요.` : '';
+  $('#cal').innerHTML = R.L ? `
+    <h3 style="font-size:22px">움직임 보정</h3>
+    <div class="row"><label for="c_w">바퀴 한 바퀴에 가는 거리</label><input type="number" id="c_w" step="0.1" min="2" max="60" value="${R.wheelCm}"> cm</div>
+    <div class="row"><label for="c_t">제자리 90도 돌 때 모터 각도</label><input type="number" id="c_t" step="1" min="20" max="900" value="${Math.round(R.turnFactor * 90)}"> 도</div>
+    <p class="small">SPIKE 앱에서 실제로 실행해 보고 재어서 맞춰요.</p>
+    <div class="row">‘앞으로 30cm 가’를 실행했더니 실제로 <input type="number" id="m_d" step="0.5" min="1" placeholder="cm"> cm 갔어요 <button id="m_db">보정</button></div>
+    <div class="row">‘오른쪽으로 90도 돌아’를 실행했더니 실제로 <input type="number" id="m_t" step="1" min="1" placeholder="도"> 도 돌았어요 <button id="m_tb">보정</button></div>
+    <div><button id="c_reset">이 로봇 처음 설정으로</button></div>` : `<p>허브만 쓸 때는 바퀴 보정이 필요 없어요. 센서를 꽂았다면 위에서 포트를 골라도 돼요.</p><div><button id="c_reset">이 로봇 처음 설정으로</button></div>`;
+}
+function setRobotField(k, v) { const id = st.robotId; st.robots[id] = Object.assign({}, st.robots[id] || {}, { [k]: v }); save(); }
+
+/* ---------- 기록 ---------- */
+function renderHistory() {
+  const h = st.hist[st.missionId] || [];
+  $('#fixn').textContent = Math.max(0, h.length - 1);
+  $('#hist').innerHTML = h.slice().reverse().slice(0, 12).map((v, j) => {
+    const i = h.length - 1 - j, d = new Date(v.t);
+    const tm = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return `<li><div><b>${i + 1}번째 말</b> <span class="small">${tm} · 알아들음 ${v.c.ok} · 추측 ${v.c.guess} · 모름 ${v.c.bad}${v.win ? ' · 미션 성공' : ''}</span><pre>${esc(v.text)}</pre></div><button data-h="${i}">불러오기</button></li>`;
+  }).join('') || '<li><span class="small">아직 기록이 없어요. 미리 실행을 눌러 보세요.</span></li>';
+}
+function record(win) {
+  const m = mission(), text = $('#said').value;
+  if (!text.trim()) return;
+  const h = st.hist[m.id] = st.hist[m.id] || [];
+  const last = h[h.length - 1];
+  const v = { t: Date.now(), text, c: cur.prog.counts, win };
+  if (last && last.text === text) { last.win = last.win || win; last.c = v.c; }
+  else h.push(v);
+  if (h.length > 40) h.splice(0, h.length - 40);
+  save(); renderHistory();
+}
+
+/* ---------- 말 조각 ---------- */
+function renderWords() {
+  $('#words').innerHTML = WORDS.map(([cat, ws]) => `<div class="wcat"><b>${esc(cat)}</b><div class="chips">${ws.map(w => `<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`).join('');
+}
+function insertLine(w) {
+  const ta = $('#said'); const v = ta.value; const pos = ta.selectionEnd ?? v.length;
+  const lineEnd = v.indexOf('\n', pos); const at = lineEnd < 0 ? v.length : lineEnd;
+  const pre = v.slice(0, at), post = v.slice(at);
+  const ins = (pre && !pre.endsWith('\n') ? '\n' : '') + w;
+  ta.value = pre + ins + post;
+  const np = (pre + ins).length; ta.focus(); ta.setSelectionRange(np, np);
+  update();
+}
+
+/* ---------- 시뮬레이터 ---------- */
+const cv = $('#cv'), g = cv.getContext('2d');
+let S = null, raf = 0, lastTs = 0, speed = 1, soundOn = true, AC = null;
+const press = { force: false, LEFT: false, RIGHT: false };
+const STOP = { stop: true };
+
+function newSim() {
+  const m = mission(), s0 = m.start || { x: 40, y: 60, a: 0 };
+  S = { x: s0.x, y: s0.y, a: s0.a * Math.PI / 180, vL: 0, vR: 0, t: 0, odo: 0, mo: 0, trail: [[s0.x, s0.y]], ev: { img: false, imgs: new Set(), beep: false, write: false, signal: false }, odoAtSignal: null, crash: false, off: false, img: null, chr: null, light: null, running: false, finished: false, done: false, kind: '', waiters: [], beepUntil: 0, line: null, wait: null, motors: {}, mrun: null, msg: '' };
+}
+
+function colorNow() {
+  if (!S) return 'WHITE';
+  const R = robot(), m = mission(), f = R.legs ? 7 : 8;
+  const px = S.x + Math.cos(S.a) * f, py = S.y + Math.sin(S.a) * f;
+  if (px < 0 || px > W || py < 0 || py > H) return 'BLACK';
+  const z = (m.zones || []).slice().reverse().find(z => inRect(px, py, z));
+  return z ? z.c : 'WHITE';
+}
+function rayBox(ox, oy, dx, dy, b) {
+  let t0 = -Infinity, t1 = Infinity;
+  const ax = [[ox, dx, b.x, b.x + b.w], [oy, dy, b.y, b.y + b.h]];
+  for (const [o, d, mn, mx] of ax) {
+    if (Math.abs(d) < 1e-9) { if (o < mn || o > mx) return Infinity; }
+    else { let a = (mn - o) / d, c = (mx - o) / d; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); }
+  }
+  if (t1 < Math.max(t0, 0)) return Infinity;
+  return t0 >= 0 ? t0 : 0;
+}
+function distRaw() {
+  if (!S) return Infinity;
+  const m = mission(), f = 9;
+  const ox = S.x + Math.cos(S.a) * f, oy = S.y + Math.sin(S.a) * f;
+  let best = Infinity;
+  for (const da of [-0.14, 0, 0.14]) {
+    const dx = Math.cos(S.a + da), dy = Math.sin(S.a + da);
+    for (const b of m.boxes || []) best = Math.min(best, rayBox(ox, oy, dx, dy, b));
+    if (m.walls) {
+      const tx = dx > 1e-9 ? (W - ox) / dx : dx < -1e-9 ? -ox / dx : Infinity;
+      const ty = dy > 1e-9 ? (H - oy) / dy : dy < -1e-9 ? -oy / dy : Infinity;
+      best = Math.min(best, tx, ty);
+    }
+  }
+  return best;
+}
+function distNow() { const d = distRaw(); return d <= 200 ? Math.round(d * 10) : -1; }
+function condNow(c) {
+  if (c.type === 'color') return colorNow() === c.c;
+  if (c.type === 'dist') { const d = distNow(); return c.op === '<' ? d >= 0 && d < c.cm * 10 : d > c.cm * 10 || d === -1; }
+  if (c.type === 'force') return press.force;
+  if (c.type === 'button') return press[c.side];
+  return false;
+}
+
+function physics(dt) {
+  const R = robot(), m = mission();
+  if (S.mrun) {
+    const d = Math.min(S.mrun.left, Math.abs(S.mrun.v) * dt);
+    S.motors[S.mrun.port] = (S.motors[S.mrun.port] || 0) + d * Math.sign(S.mrun.v);
+    S.mrun.left -= d;
+  }
+  if (!R.L || !R.R) return;
+  const k = R.wheelCm / 360, vl = S.vL * k, vr = S.vR * k, track = R.turnFactor * R.wheelCm / Math.PI;
+  const v = (vl + vr) / 2, w = (vr - vl) / track;
+  S.a += w * dt; S.x += v * Math.cos(S.a) * dt; S.y += v * Math.sin(S.a) * dt;
+  S.odo += Math.abs(v) * dt; S.mo += Math.max(Math.abs(S.vL), Math.abs(S.vR)) * dt;
+  const lt = S.trail[S.trail.length - 1];
+  if (Math.hypot(S.x - lt[0], S.y - lt[1]) > 0.6) S.trail.push([S.x, S.y]);
+  const rad = R.legs ? 8 : 9;
+  for (const b of m.boxes || []) {
+    const cx = Math.max(b.x, Math.min(S.x, b.x + b.w)), cy = Math.max(b.y, Math.min(S.y, b.y + b.h));
+    if ((S.x - cx) ** 2 + (S.y - cy) ** 2 < rad * rad) { S.crash = true; halt('crash'); return; }
+  }
+  if (m.walls) { if (S.x < rad || S.x > W - rad || S.y < rad || S.y > H - rad) { S.crash = true; halt('wall'); } }
+  else if (S.x < 0 || S.x > W || S.y < 0 || S.y > H) { S.off = true; halt('off'); }
+}
+
+function frame(ts) {
+  if (!S || !S.running) { raf = 0; return; }
+  const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016) * speed;
+  lastTs = ts;
+  const n = Math.max(1, Math.ceil(dt / 0.008)), sub = dt / n;
+  const lim = mission().limit || 40;
+  for (let i = 0; i < n && S.running; i++) {
+    physics(sub);
+    if (!S.running) break;
+    S.t += sub;
+    let fired = false;
+    const ws = S.waiters; S.waiters = [];
+    ws.forEach(wt => { if (wt.f()) { wt.res(); fired = true; } else S.waiters.push(wt); });
+    if (S.t >= lim) { halt('time'); break; }
+    if (fired) break;
+  }
+  draw(); renderHub(); renderSensorVals(); renderStatus(); markLine();
+  raf = requestAnimationFrame(frame);
+}
+
+function waitFor(f) { return new Promise((res, rej) => { if (!S.running) return rej(STOP); S.waiters.push({ f, res, rej }); }); }
+function sleep(ms, after) { const end = S.t + ms / 1000; return waitFor(() => { if (S.t >= end - 1e-9) { if (after) after(); return true; } return false; }); }
+
+function tone(f, ms) {
+  if (!soundOn || !AC) return;
+  try {
+    const o = AC.createOscillator(), gn = AC.createGain(), t = AC.currentTime, d = Math.max(0.05, ms / 1000 / speed);
+    o.type = 'square'; o.frequency.value = f; gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(0.06, t + 0.01); gn.gain.setValueAtTime(0.06, t + d - 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn); gn.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+
+async function exec(list) { for (const n of list) { if (!S.running) throw STOP; await step(n); } }
+async function step(n) {
+  const R = robot();
+  if (n.src != null) S.line = n.src;
+  switch (n.t) {
+    case 'move': {
+      S.vL = S.vR = n.v * n.dir;
+      if (n.ms != null) await sleep(n.ms, () => { S.vL = S.vR = 0; });
+      else { const tgt = n.rot != null ? n.rot * 360 : E.cmToDeg(n.cm, R), s0 = S.mo; await waitFor(() => { if (S.mo - s0 >= tgt) { S.vL = S.vR = 0; return true; } return false; }); }
+      break;
+    }
+    case 'turn': {
+      const l = n.side === 'R' ? n.v : -n.v; S.vL = l; S.vR = -l;
+      const tgt = E.turnToDeg(n.deg, R), s0 = S.mo;
+      await waitFor(() => { if (S.mo - s0 >= tgt) { S.vL = S.vR = 0; return true; } return false; });
+      break;
+    }
+    case 'go': S.vL = S.vR = n.v * n.dir; break;
+    case 'spin': { const l = n.side === 'R' ? n.v : -n.v; S.vL = l; S.vR = -l; break; }
+    case 'stop': S.vL = S.vR = 0; break;
+    case 'wait': await sleep(n.ms); break;
+    case 'until': {
+      S.wait = n.cond;
+      await waitFor(() => condNow(n.cond));
+      if (n.cond.type === 'force' || n.cond.type === 'button') { S.ev.signal = true; if (S.odoAtSignal == null) S.odoAtSignal = S.odo; }
+      S.wait = null;
+      break;
+    }
+    case 'img': S.img = n.k; S.chr = null; S.ev.img = true; S.ev.imgs.add(n.k); break;
+    case 'write': {
+      S.img = null;
+      const ascii = /^[\x20-\x7e]+$/.test(n.text);
+      if (ascii) S.ev.write = true; else S.msg = '한글은 허브 화면에 나오지 않아요';
+      for (const ch of n.text) { S.chr = /[\x20-\x7e]/.test(ch) ? ch : ''; await sleep(500); }
+      S.chr = null;
+      break;
+    }
+    case 'clear': S.img = null; S.chr = null; break;
+    case 'light': S.light = n.c; break;
+    case 'beep': S.ev.beep = true; S.beepUntil = S.t + n.ms / 1000; tone(n.f, n.ms); await sleep(n.ms); break;
+    case 'motor': S.mrun = { port: n.port, v: Math.sign(n.deg || 1) * Math.abs(n.v), left: Math.abs(n.deg) }; await waitFor(() => S.mrun.left <= 0.001); S.mrun = null; break;
+    case 'rep': for (let i = 0; i < n.n; i++) await exec(n.body); break;
+    case 'loop': for (;;) { await exec(n.body); await sleep(10); }
+    case 'if': await exec(condNow(n.cond) ? n.then : (n.else || [])); break;
+  }
+}
+
+async function run() {
+  if (S && S.running) return;
+  if (!cur.prog.nodes.length) { toast('먼저 로봇에게 할 말을 써 주세요'); return; }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); } catch (e) { AC = null; }
+  newSim(); S.running = true; lastTs = 0;
+  $('#run').disabled = true; $('#halt').disabled = false;
+  renderResult();
+  raf = requestAnimationFrame(frame);
+  try { await exec(cur.prog.nodes); if (S.running) finish('done'); }
+  catch (e) { if (e !== STOP) { console.error(e); finish('error'); } }
+}
+function halt(kind) {
+  if (!S || !S.running) return;
+  S.running = false; S.vL = S.vR = 0;
+  const ws = S.waiters; S.waiters = [];
+  ws.forEach(w => w.rej(STOP));
+  finish(kind);
+}
+function finish(kind) {
+  if (S.finished) return;
+  S.running = false; S.finished = true; S.kind = kind; S.vL = S.vR = 0; S.mrun = null; S.wait = null;
+  S.done = kind === 'done' || kind === 'time';
+  $('#run').disabled = false; $('#halt').disabled = true;
+  draw(); renderHub(); renderSensorVals(); renderStatus(); markLine(true);
+  const win = renderResult();
+  record(win);
+}
+
+function renderStatus() {
+  const el = $('#status');
+  if (!S) { el.textContent = ''; return; }
+  const t = `${S.t.toFixed(1)}초`;
+  let msg = '', warn = false;
+  if (S.running) {
+    msg = `실행 중 ${t}`;
+    if (S.wait && (S.wait.type === 'force' || S.wait.type === 'button')) msg += ` · ${S.wait.type === 'force' ? '힘 센서' : (S.wait.side === 'LEFT' ? '왼쪽' : '오른쪽') + ' 버튼'}를 눌러 주세요 (아래 가상 센서)`;
+    else if (S.wait) msg += ' · 센서를 기다리는 중';
+    if (S.msg) msg += ` · ${S.msg}`;
+  } else if (S.finished) {
+    const lim = mission().limit || 40;
+    msg = { done: `끝! ${t} 동안 실행했어요.`, time: `${lim}초가 지나서 멈췄어요. (미리 실행은 ${lim}초까지만 확인해요)`, crash: '쿵! 상자에 부딪혔어요. 말을 고쳐 보세요.', wall: '쿵! 벽에 부딪혔어요. 말을 고쳐 보세요.', off: '로봇이 매트 밖으로 나갔어요. 거리나 방향을 고쳐 보세요.', user: `멈췄어요. (${t})`, error: '미리 실행 중에 문제가 생겼어요.' }[S.kind] || '';
+    warn = ['crash', 'wall', 'off', 'error'].includes(S.kind);
+    if (S.msg) msg += ` ${S.msg}`;
+  } else msg = '▶ 미리 실행을 누르면 매트 위에서 움직여 봐요.';
+  el.textContent = msg; el.classList.toggle('warn', warn);
+}
+function markLine(clear) {
+  document.querySelectorAll('#und li').forEach(li => li.classList.toggle('now', !clear && S && S.running && +li.dataset.i === S.line));
+}
+
+function renderResult() {
+  const m = mission(), el = $('#result');
+  if (!m.checks.length) { el.className = 'result'; el.innerHTML = '<h3>자유 연습</h3><p>정해진 성공 조건이 없어요. 센서 값과 움직임을 살펴보며 마음껏 실험해요.</p>'; return false; }
+  const ran = S && S.finished;
+  const rs = m.checks.map(k => ({ t: CK[k].t, p: ran ? !!CK[k].f(S, cur.prog, m) : null }));
+  const win = ran && rs.every(r => r.p);
+  el.className = 'result' + (win ? ' win' : '');
+  el.innerHTML = `<h3>${win ? '미션 성공!' : ran ? '미션 확인' : '성공 조건'}</h3><ul>${rs.map(r => `<li><span class="mk ${r.p ? 'p' : 'f'}">${r.p == null ? '확인 전' : r.p ? '통과' : '아직'}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>` +
+    (win ? `<p style="margin-top:8px">${cur.prog.counts.guess ? '이제 노란 줄(추측함)도 정확한 말로 바꿔 보세요. 그다음 SPIKE 앱에서 실제로 실행해요.' : '코드를 복사해서 SPIKE 앱에서 실제 로봇으로 확인해요.'}</p>` : '');
+  return win;
+}
+
+/* 허브 화면과 센서 */
+const mxEl = $('#mx');
+mxEl.innerHTML = '<i></i>'.repeat(25) + '<span class="chr"></span>';
+function renderHub() {
+  const cells = mxEl.querySelectorAll('i');
+  const im = S && S.img ? E.imageBy(S.img) : null;
+  const bits = im ? im.p.replace(/\|/g, '') : '';
+  cells.forEach((c, i) => c.classList.toggle('on', bits[i] === '#'));
+  mxEl.querySelector('.chr').textContent = S && S.chr ? S.chr : '';
+  const lc = S && S.light ? E.colorBy(S.light) : null;
+  $('#ring').style.background = lc && S.light !== 'BLACK' ? lc.hex : '#d8d6cf';
+  $('#spk').classList.toggle('on', !!(S && S.running && S.t < S.beepUntil));
+}
+function renderSensors() {
+  const R = robot();
+  const rows = [];
+  if (R.colorPort) rows.push(`<div class="sens"><b>색 센서 (${R.colorPort})</b><span class="val" id="sv_c"></span></div>`);
+  if (R.distPort) rows.push(`<div class="sens"><b>거리 센서 (${R.distPort})</b><span class="val" id="sv_d"></span></div>`);
+  if (R.forcePort) rows.push(`<div class="sens"><b>힘 센서 (${R.forcePort})</b><button class="press" data-p="force">누르기</button><span class="val" id="sv_f"></span></div>`);
+  rows.push(`<div class="sens"><b>허브 버튼</b><button class="press" data-p="LEFT">◀ 왼쪽</button><button class="press" data-p="RIGHT">오른쪽 ▶</button></div>`);
+  if (R.extraPort) rows.push(`<div class="sens"><b>추가 모터 (${R.extraPort})</b><span class="val" id="sv_m"></span></div>`);
+  $('#sensors').innerHTML = rows.join('') + '<p class="small">가상 센서예요. 버튼은 꾹 누르고 있어도 돼요.</p>';
+}
+function renderSensorVals() {
+  const R = robot();
+  const c = $('#sv_c'); if (c) { const k = colorNow(), co = E.colorBy(k); c.innerHTML = `<span class="sw" style="background:${co ? co.hex : '#888'}"></span> ${co ? co.name : '모름'}`; }
+  const d = $('#sv_d'); if (d) { const v = distNow(); d.textContent = v < 0 ? '아무것도 없음' : `${(v / 10).toFixed(1)}cm`; }
+  const f = $('#sv_f'); if (f) f.textContent = press.force ? '눌림' : '안 눌림';
+  const mm = $('#sv_m'); if (mm) mm.textContent = `${Math.round((S && S.motors[R.extraPort]) || 0)}도`;
+  const w = S && S.running && S.wait;
+  document.querySelectorAll('.press').forEach(b => {
+    const p = b.dataset.p;
+    b.classList.toggle('dn', !!press[p]);
+    b.classList.toggle('hl', !!(w && ((w.type === 'force' && p === 'force') || (w.type === 'button' && w.side === p))));
+  });
+}
+
+/* 그리기 */
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function draw() {
+  const cw = cv.clientWidth || 600, ch = cw * H / W, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+  const s = cv.width / W;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, cv.width, cv.height);
+  const X = x => x * s, Y = y => (H - y) * s;
+  const R = robot(), m = mission();
+  if (!R.L || !R.R) { drawBigHub(s); return; }
+  // 눈금
+  g.lineWidth = 1;
+  for (let x = 10; x < W; x += 10) { g.strokeStyle = x % 50 ? '#ece8de' : '#d3ccbe'; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), cv.height); g.stroke(); }
+  for (let y = 10; y < H; y += 10) { g.strokeStyle = y % 50 ? '#ece8de' : '#d3ccbe'; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(cv.width, Y(y)); g.stroke(); }
+  g.fillStyle = '#a49c8c'; g.font = `${Math.max(10, 3.4 * s)}px "IBM Plex Sans KR",sans-serif`;
+  for (let x = 50; x < W; x += 50) g.fillText(`${x}cm`, X(x) + 3, cv.height - 4);
+  // 구역
+  (m.zones || []).forEach(z => { g.fillStyle = E.colorBy(z.c).hex; g.fillRect(X(z.x), Y(z.y + z.h), z.w * s, z.h * s); });
+  // 상자
+  (m.boxes || []).forEach(b => {
+    g.fillStyle = '#c98d4b'; g.strokeStyle = '#7a4e1e'; g.lineWidth = Math.max(2, 0.6 * s);
+    g.fillRect(X(b.x), Y(b.y + b.h), b.w * s, b.h * s); g.strokeRect(X(b.x), Y(b.y + b.h), b.w * s, b.h * s);
+    g.beginPath(); g.moveTo(X(b.x), Y(b.y + b.h)); g.lineTo(X(b.x + b.w), Y(b.y)); g.moveTo(X(b.x + b.w), Y(b.y + b.h)); g.lineTo(X(b.x), Y(b.y)); g.stroke();
+  });
+  if (m.walls) { g.strokeStyle = '#3d3a42'; g.lineWidth = Math.max(4, 1.4 * s); g.strokeRect(0, 0, cv.width, cv.height); }
+  // 출발 자리
+  const s0 = m.start || { x: 40, y: 60, a: 0 };
+  g.save(); g.translate(X(s0.x), Y(s0.y)); g.rotate(-s0.a * Math.PI / 180); g.setLineDash([4, 4]); g.strokeStyle = '#9a9384'; g.lineWidth = 1.5; g.strokeRect(-9 * s, -8 * s, 18 * s, 16 * s); g.restore(); g.setLineDash([]);
+  // 지나온 길
+  if (S && S.trail.length > 1) { g.strokeStyle = '#1f5bd8'; g.lineWidth = Math.max(2, 0.8 * s); g.lineJoin = 'round'; g.beginPath(); S.trail.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.lineTo(X(S.x), Y(S.y)); g.stroke(); }
+  if (!S) return;
+  // 거리 센서 빛
+  if (R.distPort) {
+    const d = distRaw(), L = Math.min(d, 200);
+    const ox = S.x + Math.cos(S.a) * 9, oy = S.y + Math.sin(S.a) * 9;
+    g.strokeStyle = d <= 200 ? 'rgba(224,22,138,.55)' : 'rgba(31,91,216,.25)'; g.setLineDash([5, 5]); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(X(ox), Y(oy)); g.lineTo(X(ox + Math.cos(S.a) * L), Y(oy + Math.sin(S.a) * L)); g.stroke(); g.setLineDash([]);
+  }
+  // 로봇
+  g.save(); g.translate(X(S.x), Y(S.y)); g.rotate(-S.a); g.scale(s, s);
+  g.lineWidth = 0.5; g.strokeStyle = '#1a181d';
+  if (R.legs) {
+    g.fillStyle = '#1a181d';
+    const ph = Math.sin(S.odo * 0.8) * 2;
+    [[-5, 7.5], [5, 7.5], [-5, -9.5], [5, -9.5]].forEach(([x, y], i) => g.fillRect(x - 1 + (i % 2 ? ph : -ph), y, 2, 2));
+  } else {
+    g.fillStyle = '#1a181d'; rr(-5, 6.8, 10, 2.8, 1); g.fill(); rr(-5, -9.6, 10, 2.8, 1); g.fill();
+  }
+  g.fillStyle = '#ffcd00'; rr(-8.5, -7, 17, 14, 2.5); g.fill(); g.stroke();
+  g.fillStyle = '#f4f3ee'; rr(-6.5, -5.5, 11, 11, 1.8); g.fill(); g.stroke();
+  // 작은 매트릭스
+  const im = S.img ? E.imageBy(S.img) : null, bits = im ? im.p.replace(/\|/g, '') : '';
+  for (let i = 0; i < 25; i++) { const r = Math.floor(i / 5), c = i % 5; g.fillStyle = bits[i] === '#' || (S.chr && (i % 2 === 0)) ? '#ffb000' : '#3a3740'; g.save(); g.translate(-1, 0); g.rotate(Math.PI / 2); g.fillRect(-4 + c * 1.7, -4 + r * 1.7, 1.3, 1.3); g.restore(); }
+  // 앞쪽 표시
+  g.fillStyle = '#1a181d'; g.beginPath(); g.moveTo(10.5, 0); g.lineTo(8.6, 2.2); g.lineTo(8.6, -2.2); g.closePath(); g.fill();
+  if (R.distPort) { g.fillStyle = '#fff'; g.beginPath(); g.arc(8.8, 3.6, 1.4, 0, 7); g.arc(8.8, -3.6, 1.4, 0, 7); g.fill(); g.stroke(); }
+  if (R.colorPort) { const co = E.colorBy(colorNow()); g.fillStyle = co ? co.hex : '#888'; g.fillRect(7, -1, 2, 2); g.strokeRect(7, -1, 2, 2); }
+  g.restore();
+}
+function drawBigHub(s) {
+  const cx = W / 2 * s, cy = H / 2 * s, sz = 70 * s;
+  g.fillStyle = '#f2f1ec'; g.strokeStyle = '#1a181d'; g.lineWidth = Math.max(3, 1.2 * s);
+  rr(cx - sz / 2, cy - sz * 0.62, sz, sz * 1.24, 10 * s); g.fill(); g.stroke();
+  const ms = sz * 0.66, cell = ms / 5;
+  g.fillStyle = '#232127'; rr(cx - ms / 2 - 3 * s, cy - ms / 2 - 12 * s, ms + 6 * s, ms + 6 * s, 3 * s); g.fill();
+  const im = S && S.img ? E.imageBy(S.img) : null, bits = im ? im.p.replace(/\|/g, '') : '';
+  for (let i = 0; i < 25; i++) { const r = Math.floor(i / 5), c = i % 5; g.fillStyle = bits[i] === '#' ? '#fff3c4' : '#3a3740'; rr(cx - ms / 2 + c * cell + cell * 0.12, cy - ms / 2 - 9 * s + r * cell + cell * 0.12, cell * 0.76, cell * 0.76, 2 * s); g.fill(); }
+  if (S && S.chr) { g.fillStyle = '#fff3c4'; g.font = `700 ${ms * 0.8}px "JetBrains Mono",monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(S.chr, cx, cy - 9 * s + 2 * s); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }
+  const lc = S && S.light && S.light !== 'BLACK' ? E.colorBy(S.light).hex : '#d8d6cf';
+  g.fillStyle = lc; g.beginPath(); g.arc(cx, cy + sz * 0.42, 6 * s, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#6b6560'; g.font = `${Math.max(11, 3.6 * s)}px "IBM Plex Sans KR",sans-serif`; g.textAlign = 'center';
+  g.fillText('허브만 쓰는 모드예요. 화면·소리·버튼을 써 봐요.', cx, cv.height - 3 * s); g.textAlign = 'start';
+}
+
+/* ---------- 이벤트 ---------- */
+$('#robots').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  if (S && S.running) halt('user');
+  st.robotId = b.dataset.r; save();
+  renderPickers(); renderRobotSettings(); renderSensors(); update();
+});
+$('#missions').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  if (S && S.running) halt('user');
+  const m = MISSIONS.find(x => x.id === b.dataset.m);
+  st.missionId = m.id;
+  if (m.robot && m.robot !== st.robotId) { st.robotId = m.robot; toast(`이 미션에 맞게 로봇을 ‘${ROBOTS.find(r => r.id === m.robot).name}’로 바꿨어요`); }
+  save(); showHint = false;
+  $('#said').value = st.texts[m.id] || '';
+  renderPickers(); renderMission(); renderRobotSettings(); renderSensors(); renderHistory(); update();
+});
+$('#mcard').addEventListener('click', e => { if (e.target.id === 'hintb') { showHint = !showHint; renderMission(); } });
+let deb = 0;
+$('#said').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(update, 220); });
+$('#und').addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]'); if (!li) return;
+  const ta = $('#said'), lines = ta.value.split('\n'), i = +li.dataset.i;
+  let a = 0; for (let k = 0; k < i; k++) a += lines[k].length + 1;
+  ta.focus(); ta.setSelectionRange(a, a + lines[i].length);
+});
+$('#words').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) insertLine(b.dataset.w); });
+$('#run').addEventListener('click', run);
+$('#halt').addEventListener('click', () => halt('user'));
+$('#spd').addEventListener('click', e => { speed = speed === 1 ? 2 : 1; e.currentTarget.setAttribute('aria-pressed', speed === 2); e.currentTarget.textContent = speed === 2 ? '2배속 켜짐' : '2배속'; });
+$('#snd').addEventListener('click', e => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; });
+const sensorsEl = $('#sensors');
+function setPress(p, v) { press[p] = v; renderSensorVals(); }
+sensorsEl.addEventListener('pointerdown', e => { const b = e.target.closest('.press'); if (!b) return; e.preventDefault(); setPress(b.dataset.p, true); });
+function releaseAll() { if (press.force || press.LEFT || press.RIGHT) setTimeout(() => { press.force = press.LEFT = press.RIGHT = false; renderSensorVals(); }, 120); }
+document.addEventListener('pointerup', releaseAll);
+document.addEventListener('pointercancel', releaseAll);
+sensorsEl.addEventListener('keydown', e => { const b = e.target.closest('.press'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setPress(b.dataset.p, true); setTimeout(() => setPress(b.dataset.p, false), 300); } });
+
+async function copyText(t, btn, okMsg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {}
+  }
+  const o = btn.textContent; btn.textContent = ok ? '복사했어요' : '복사가 안 돼요';
+  if (!ok) toast('복사가 막혀 있어요. 코드를 길게 눌러 직접 복사해 주세요');
+  else if (okMsg) toast(okMsg);
+  setTimeout(() => { btn.textContent = o; }, 1600);
+}
+$('#copy').addEventListener('click', e => copyText(cur.code, e.currentTarget, 'SPIKE 앱 Python 편집기에 붙여 넣어요'));
+$('#copyai').addEventListener('click', e => copyText($('#aip').value, e.currentTarget));
+$('#cmt').addEventListener('change', e => { st.comments = e.target.checked; save(); update(); });
+$('#chk').addEventListener('click', () => {
+  const r = E.checkCode($('#chkin').value, robot());
+  $('#chkout').innerHTML = r.map(x => `<li class="${x.lv}">${x.ln ? x.ln + '번 줄: ' : ''}${esc(x.msg)}</li>`).join('');
+});
+$('#chkcur').addEventListener('click', () => { $('#chkin').value = cur.code; });
+$('#hist').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const v = (st.hist[st.missionId] || [])[+b.dataset.h]; if (!v) return;
+  $('#said').value = v.text; update(); $('#said').scrollIntoView({ block: 'center' }); toast('그때의 말을 불러왔어요');
+});
+$('#pform').addEventListener('change', e => {
+  const s = e.target.closest('select[data-k]'); if (!s) return;
+  setRobotField(s.dataset.k, s.value || null);
+  renderRobotSettings(); renderSensors(); update();
+});
+$('#cal').addEventListener('change', e => {
+  if (e.target.id === 'c_w') { const v = parseFloat(e.target.value); if (v > 0) setRobotField('wheelCm', Math.round(v * 10) / 10); }
+  if (e.target.id === 'c_t') { const v = parseFloat(e.target.value); if (v > 0) setRobotField('turnFactor', Math.round(v / 90 * 1000) / 1000); }
+  if (e.target.id === 'c_w' || e.target.id === 'c_t') { update(); renderPortCheck(); }
+});
+$('#cal').addEventListener('click', e => {
+  const R = robot();
+  if (e.target.id === 'm_db') {
+    const a = parseFloat($('#m_d').value); if (!(a > 0)) { toast('실제로 간 거리를 cm로 넣어 주세요'); return; }
+    setRobotField('wheelCm', Math.round(R.wheelCm * a / 30 * 10) / 10);
+    renderRobotSettings(); update(); toast(`바퀴 한 바퀴 거리를 ${robot().wheelCm}cm로 바꿨어요`);
+  }
+  if (e.target.id === 'm_tb') {
+    const a = parseFloat($('#m_t').value); if (!(a > 0)) { toast('실제로 돈 각도를 넣어 주세요'); return; }
+    setRobotField('turnFactor', Math.round(R.turnFactor * 90 / a * 1000) / 1000);
+    renderRobotSettings(); update(); toast(`90도 돌기를 모터 ${Math.round(robot().turnFactor * 90)}도로 바꿨어요`);
+  }
+  if (e.target.id === 'c_reset') { delete st.robots[st.robotId]; save(); renderRobotSettings(); renderSensors(); update(); toast('처음 설정으로 돌렸어요'); }
+});
+$('#reset').addEventListener('click', () => { $('#reset2').hidden = false; });
+$('#reset2').addEventListener('click', () => {
+  st.texts = {}; st.hist = {}; save(); $('#said').value = ''; $('#reset2').hidden = true;
+  renderHistory(); update(); toast('이 기기의 말과 기록을 지웠어요');
+});
+const ro = new ResizeObserver(() => draw());
+ro.observe(cv);
+
+/* 시작 */
+$('#cmt').checked = st.comments;
+$('#said').value = st.texts[st.missionId] || '';
+renderPickers(); renderMission(); renderWords(); renderRobotSettings(); renderSensors(); renderHistory();
+newSim(); update(); renderStatus();
+}
+
+</script>
+</body>
+</html>
